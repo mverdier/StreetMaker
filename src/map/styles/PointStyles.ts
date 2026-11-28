@@ -1,28 +1,38 @@
-import type {AddLayerObject} from "maplibre-gl";
+import type { AddLayerObject } from "maplibre-gl";
 
 export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObject {
+    const isLargeSprite: any = [
+        'any',
+        ['==', ['get', 'infrastructureType'], 'traffic_light'],
+        ['==', ['get', 'infrastructureType'], 'car'],
+    ];
+
+    const divisorExpr: any = ['case', isLargeSprite, 330, 32];
+    const minScaleZoom10Expr: any = ['case', isLargeSprite, 0.005, 0.05];
+    const widthMetersExpr: any = ['coalesce', ['get', 'widthMeters'], 1.5];
+
     const scaleExpression = [
         'interpolate',
         ['exponential', 2],
         ['zoom'],
         10, [
             'max',
-            ['case', ['==', ['get', 'infrastructureType'], 'traffic_light'], 0.005, 0.05],
+            minScaleZoom10Expr,
             [
                 '/',
-                ['/', ['*', ['coalesce', ['get', 'widthMeters'], 1.5], pxPerMeterZoom20], ['case', ['==', ['get', 'infrastructureType'], 'traffic_light'], 330, 32]],
-                Math.pow(2, 10)
-            ]
+                ['/', ['*', widthMetersExpr, pxPerMeterZoom20], divisorExpr],
+                Math.pow(2, 10),
+            ],
         ],
         20, [
             '/',
-            ['*', ['coalesce', ['get', 'widthMeters'], 1.5], pxPerMeterZoom20],
-            ['case', ['==', ['get', 'infrastructureType'], 'traffic_light'], 330, 32]
+            ['*', widthMetersExpr, pxPerMeterZoom20],
+            divisorExpr,
         ],
         24, [
             '/',
-            ['*', ['*', ['coalesce', ['get', 'widthMeters'], 1.5], pxPerMeterZoom20], 16],
-            ['case', ['==', ['get', 'infrastructureType'], 'traffic_light'], 330, 32]
+            ['*', ['*', widthMetersExpr, pxPerMeterZoom20], 16],
+            divisorExpr,
         ],
     ];
 
@@ -33,17 +43,17 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         10, [
             'min',
             255,
-            ['max', 2, ['/', ['/', ['*', ['coalesce', ['get', 'widthMeters'], 1.5], pxPerMeterZoom20], 1.75], Math.pow(2, 10)]]
+            ['max', 2, ['/', ['/', ['*', widthMetersExpr, pxPerMeterZoom20], 1.75], Math.pow(2, 10)]],
         ],
         20, [
             'min',
             255,
-            ['/', ['*', ['coalesce', ['get', 'widthMeters'], 1.5], pxPerMeterZoom20], 1.75]
+            ['/', ['*', widthMetersExpr, pxPerMeterZoom20], 1.75],
         ],
         24, [
             'min',
             255,
-            ['/', ['*', ['*', ['coalesce', ['get', 'widthMeters'], 1.5], pxPerMeterZoom20], 16], 1.75]
+            ['/', ['*', ['*', widthMetersExpr, pxPerMeterZoom20], 16], 1.75],
         ],
     ];
 
@@ -57,7 +67,8 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
                 'case',
                 ['==', ['get', 'infrastructureType'], 'bus_label'], '',
                 ['==', ['get', 'infrastructureType'], 'traffic_light'], 'traffic-light-icon',
-                ['coalesce', ['get', 'iconName'], '']
+                ['==', ['get', 'infrastructureType'], 'car'], 'car-icon',
+                ['coalesce', ['get', 'iconName'], ''],
             ],
             'icon-size': scaleExpression as any,
             'icon-rotate': ['coalesce', ['get', 'rotation'], 0],
@@ -69,7 +80,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
             'text-field': [
                 'case',
                 ['==', ['get', 'infrastructureType'], 'bus_label'], 'BUS',
-                ''
+                '',
             ],
             'text-font': ['Open Sans Semibold'],
             'text-size': textSizeExpression as any,

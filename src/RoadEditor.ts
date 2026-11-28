@@ -244,7 +244,6 @@ class RoadEditor {
 
         this.map.addLayer(getNativeRoadLayerSpec(this.pxPerMeterZoom20));
         this.map.addLayer(getNativeRoadCenterlineLayerSpec(this.pxPerMeterZoom20));
-        this.map.addLayer(getNativePointLayerSpec(this.pxPerMeterZoom20));
     }
 
     private setupOverlayLayers(): void {
@@ -274,6 +273,8 @@ class RoadEditor {
                 this.map.addLayer(railLayer);
             });
         }
+
+        this.map.addLayer(getNativePointLayerSpec(this.pxPerMeterZoom20));
     }
 
     private setupToolOverlays(): void {
