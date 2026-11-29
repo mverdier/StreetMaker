@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 84" width="200" height="84">
+
+    <rect x="2" y="3" width="198" height="80" rx="4" fill="#000000" fill-opacity="0.14" />
+
+    <g id="bench">
+        <rect x="28" y="15" width="104" height="12" rx="2" fill="#a1662f" />
+        <rect x="28" y="14" width="2.5" height="14" rx="1" fill="#37474f" />
+        <rect x="129.5" y="14" width="2.5" height="14" rx="1" fill="#37474f" />
+    </g>
+
+    <rect x="174" y="14" width="10" height="52" rx="1.5" fill="#263238" />
+
+    <g id="posts" fill="#263238">
+        <rect x="8" y="5" width="5" height="5" rx="1" />
+        <rect x="187" y="5" width="5" height="5" rx="1" />
+        <rect x="8" y="70" width="5" height="5" rx="1" />
+        <rect x="187" y="70" width="5" height="5" rx="1" />
+    </g>
+
+    <line x1="14" y1="7.5" x2="186" y2="7.5" stroke="#0288d1" stroke-width="2.5" stroke-opacity="0.75" />
+
+    <rect x="0.9" y="0.9" width="198.2" height="78.2" rx="4" fill="#bbdefb" fill-opacity="0.4" stroke="#37474f" stroke-width="1.8" />
+    <line x1="100" y1="0.9" x2="100" y2="79.1" stroke="#37474f" stroke-width="1.2" stroke-opacity="0.6" />
+</svg>

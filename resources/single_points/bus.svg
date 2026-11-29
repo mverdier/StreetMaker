@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 84" width="280" height="84">
+
+    <rect x="2.5" y="3.5" width="276" height="78" rx="9" fill="#000000" fill-opacity="0.15" />
+
+
+    <rect x="1" y="1" width="275" height="77" rx="9" fill="#eceff1" stroke="#263238" stroke-width="2" />
+
+
+    <rect x="2" y="12" width="273" height="3.5" fill="#0288d1" fill-opacity="0.85" />
+    <rect x="2" y="63.5" width="273" height="3.5" fill="#0288d1" fill-opacity="0.85" />
+
+
+    <path d="M 260 6.5 Q 271.5 10 271.5 39.5 Q 271.5 69 260 72.5 L 251 72.5 L 251 6.5 Z" fill="#bbdefb" fill-opacity="0.65" stroke="#263238" stroke-width="1.4" />
+
+    <line x1="259" y1="22" x2="269" y2="30" stroke="#263238" stroke-width="1" stroke-linecap="round" />
+    <line x1="259" y1="57" x2="269" y2="49" stroke="#263238" stroke-width="1" stroke-linecap="round" />
+
+
+    <rect x="252" y="0" width="9" height="4" rx="1.2" fill="#37474f" stroke="#263238" stroke-width="0.9" />
+    <rect x="252" y="75" width="9" height="4" rx="1.2" fill="#37474f" stroke="#263238" stroke-width="0.9" />
+
+
+    <rect x="7" y="12" width="8" height="55" rx="2" fill="#bbdefb" fill-opacity="0.55" stroke="#263238" stroke-width="1.2" />
+
+
+    <g fill="#bbdefb" fill-opacity="0.55" stroke="#263238" stroke-width="1.2">
+
+        <rect x="21" y="5" width="28" height="7" rx="1.2" />
+        <rect x="52" y="5" width="28" height="7" rx="1.2" />
+        <rect x="83" y="5" width="28" height="7" rx="1.2" />
+        <rect x="114" y="5" width="28" height="7" rx="1.2" />
+        <rect x="145" y="5" width="28" height="7" rx="1.2" />
+        <rect x="176" y="5" width="28" height="7" rx="1.2" />
+        <rect x="207" y="5" width="22" height="7" rx="1.2" />
+
+
+        <rect x="21" y="67" width="28" height="7" rx="1.2" />
+        <rect x="52" y="67" width="28" height="7" rx="1.2" />
+        <rect x="83" y="67" width="28" height="7" rx="1.2" />
+        <rect x="114" y="67" width="28" height="7" rx="1.2" />
+        <rect x="145" y="67" width="28" height="7" rx="1.2" />
+        <rect x="176" y="67" width="28" height="7" rx="1.2" />
+    </g>
+
+
+    <g fill="#37474f" stroke="#263238" stroke-width="1.1">
+
+        <rect x="209" y="67" width="18" height="7" rx="1" />
+        <line x1="218" y1="67" x2="218" y2="74" stroke="#cfd8dc" stroke-width="0.8" />
+
+        <rect x="102" y="67" width="24" height="7" rx="1" />
+        <line x1="114" y1="67" x2="114" y2="74" stroke="#cfd8dc" stroke-width="0.8" />
+    </g>
+
+
+    <rect x="24" y="17" width="220" height="45" rx="3.5" fill="#cfd8dc" fill-opacity="0.55" stroke="#546e7a" stroke-width="0.9" />
+
+    <line x1="96" y1="17" x2="96" y2="62" stroke="#546e7a" stroke-width="1" stroke-opacity="0.65" />
+    <line x1="172" y1="17" x2="172" y2="62" stroke="#546e7a" stroke-width="1" stroke-opacity="0.65" />
+
+
+    <rect x="184" y="25" width="44" height="29" rx="2.5" fill="#455a64" stroke="#263238" stroke-width="1" />
+    <line x1="195" y1="25" x2="195" y2="54" stroke="#78909c" stroke-width="0.8" />
+    <line x1="206" y1="25" x2="206" y2="54" stroke="#78909c" stroke-width="0.8" />
+    <line x1="217" y1="25" x2="217" y2="54" stroke="#78909c" stroke-width="0.8" />
+
+    <rect x="44" y="27" width="34" height="25" rx="2.5" fill="#455a64" stroke="#263238" stroke-width="1" />
+
+
+    <rect x="116" y="33" width="14" height="13" rx="1.5" fill="#eceff1" stroke="#455a64" stroke-width="0.9" />
+    <rect x="142" y="33" width="14" height="13" rx="1.5" fill="#eceff1" stroke="#455a64" stroke-width="0.9" />
+
+
+    <rect x="271.5" y="12" width="4" height="8" rx="1.2" fill="#fff59d" stroke="#263238" stroke-width="0.8" />
+    <rect x="271.5" y="59" width="4" height="8" rx="1.2" fill="#fff59d" stroke="#263238" stroke-width="0.8" />
+</svg>

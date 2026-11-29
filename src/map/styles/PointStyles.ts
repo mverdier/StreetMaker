@@ -6,10 +6,25 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         ['==', ['get', 'infrastructureType'], 'traffic_light'],
         ['==', ['get', 'infrastructureType'], 'car'],
         ['==', ['get', 'infrastructureType'], 'tree'],
+        ['==', ['get', 'infrastructureType'], 'bus'],
     ];
 
-    const divisorExpr: any = ['case', isLargeSprite, 330, 32];
-    const minScaleZoom10Expr: any = ['case', isLargeSprite, 0.005, 0.05];
+    const divisorExpr: any = [
+        'case',
+        ['==', ['get', 'infrastructureType'], 'bus_shelter'], 200,
+        ['==', ['get', 'infrastructureType'], 'bus'], 280,
+        isLargeSprite, 330,
+        32,
+    ];
+
+    const minScaleZoom10Expr: any = [
+        'case',
+        ['==', ['get', 'infrastructureType'], 'bus_shelter'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'bus'], 0.005,
+        isLargeSprite, 0.005,
+        0.05,
+    ];
+
     const widthMetersExpr: any = ['coalesce', ['get', 'widthMeters'], 1.5];
 
     const scaleExpression = [
@@ -70,6 +85,8 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
                 ['==', ['get', 'infrastructureType'], 'traffic_light'], 'traffic-light-icon',
                 ['==', ['get', 'infrastructureType'], 'car'], 'car-icon',
                 ['==', ['get', 'infrastructureType'], 'tree'], 'tree-icon',
+                ['==', ['get', 'infrastructureType'], 'bus_shelter'], 'bus-shelter-icon',
+                ['==', ['get', 'infrastructureType'], 'bus'], 'bus-icon',
                 ['coalesce', ['get', 'iconName'], ''],
             ],
             'icon-size': scaleExpression as any,
