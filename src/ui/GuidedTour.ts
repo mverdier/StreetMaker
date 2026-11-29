@@ -155,7 +155,7 @@ export class GuidedTour {
         }
     }
 
-    private syncSpotlightBoxes(rects: DOMRect[], pad: number): void {
+    private syncSpotlightBoxes(rects: DOMRect[], pad: number, shouldDim: boolean): void {
         while (this.spotlightBoxes.length < rects.length) {
             const box = document.createElement('div');
             box.className = 'tour-spotlight-box';
@@ -170,6 +170,7 @@ export class GuidedTour {
                 return;
             }
             box.style.display = 'block';
+            box.classList.toggle('is-dimmed', shouldDim);
             box.style.top = `${Math.max(0, rect.top - pad)}px`;
             box.style.left = `${Math.max(0, rect.left - pad)}px`;
             box.style.width = `${rect.width + pad * 2}px`;
@@ -201,7 +202,7 @@ export class GuidedTour {
         this.spotlightLayerEl.style.background = shouldDim ? 'rgba(0, 0, 0, 0.25)' : 'transparent';
 
         if (rects.length === 0) {
-            this.syncSpotlightBoxes([], 6);
+            this.syncSpotlightBoxes([], 6, shouldDim);
             this.cardEl.style.top = '24px';
             this.cardEl.style.right = '24px';
             this.cardEl.style.left = 'auto';
@@ -211,7 +212,7 @@ export class GuidedTour {
 
         const pad = 6;
         this.updateBackdropCutouts(shouldDim ? rects : [], pad)
-        this.syncSpotlightBoxes(rects, pad);
+        this.syncSpotlightBoxes(rects, pad, shouldDim);
 
         const maxRight = Math.max(...rects.map((r) => r.right));
         const minTop = Math.min(...rects.map((r) => r.top));
