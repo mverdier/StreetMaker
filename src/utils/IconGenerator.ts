@@ -4,6 +4,7 @@ export function registerMapIcons(map: Map): void {
 
     registerSvgIcon(map, 'traffic-light-icon', '../resources/single_points/traffic_light_wikimedia.svg');
     registerSvgIcon(map, 'car-icon', '../resources/single_points/car_top_svgrepo.svg');
+    registerSvgIcon(map, 'tree-icon', '../resources/single_points/tree.svg');
 
     // Triangle marking pattern image
     const canvas = document.createElement('canvas');

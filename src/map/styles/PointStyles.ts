@@ -5,6 +5,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         'any',
         ['==', ['get', 'infrastructureType'], 'traffic_light'],
         ['==', ['get', 'infrastructureType'], 'car'],
+        ['==', ['get', 'infrastructureType'], 'tree'],
     ];
 
     const divisorExpr: any = ['case', isLargeSprite, 330, 32];
@@ -68,6 +69,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
                 ['==', ['get', 'infrastructureType'], 'bus_label'], '',
                 ['==', ['get', 'infrastructureType'], 'traffic_light'], 'traffic-light-icon',
                 ['==', ['get', 'infrastructureType'], 'car'], 'car-icon',
+                ['==', ['get', 'infrastructureType'], 'tree'], 'tree-icon',
                 ['coalesce', ['get', 'iconName'], ''],
             ],
             'icon-size': scaleExpression as any,

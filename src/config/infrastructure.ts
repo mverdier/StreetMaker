@@ -118,7 +118,7 @@ export const POLYGON_INFRASTRUCTURE_SPECS: Record<PolygonInfrastructureType, Pol
 };
 
 // SINGLE POINT INFRASTRUCTURE
-export type PointInfrastructureType = 'arrow_left' | 'arrow_forward' | 'arrow_right' | 'bus_label' | 'traffic_light' | 'car';
+export type PointInfrastructureType = 'arrow_left' | 'arrow_forward' | 'arrow_right' | 'bus_label' | 'traffic_light' | 'car' | 'tree';
 
 export interface PointInfrastructureConfig {
     color: string;
@@ -133,6 +133,7 @@ export const POINT_INFRASTRUCTURE_SPECS: Record<PointInfrastructureType, PointIn
     bus_label: { color: '#ffffff', widthMeters: 2.5, rotation: 0 },
     traffic_light: { color: '#000000', widthMeters: 2.0, rotation: 0 },
     car: { color: '#000000', widthMeters: 2.1, rotation: 0 },
+    tree: { color: '#2e7d32', widthMeters: 10.0, rotation: 0 },
 };
 
 export const SINGLE_POINT_TYPES: PointInfrastructureType[] = [
@@ -142,6 +143,7 @@ export const SINGLE_POINT_TYPES: PointInfrastructureType[] = [
     'bus_label',
     'traffic_light',
     'car',
+    'tree',
 ];
 
 export const HEX_COLOR_REGEX = /^#([0-9a-f]{6})$/i;
