@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 500" width="240" height="500">
+
+    <path d="M 138 465
+           L 186 465
+           L 186 225
+           C 186 145 144 105 84 105
+           L 84 62
+           L 26 128
+           L 84 194
+           L 84 151
+           C 118 151 138 172 138 225
+           Z" fill="#ffffff" />
+</svg>

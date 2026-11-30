@@ -151,4 +151,31 @@ export const SINGLE_POINT_TYPES: PointInfrastructureType[] = [
     'bus',
 ];
 
+export type PointTheme =
+    | 'markings'
+    | 'signals'
+    | 'vehicles'
+    | 'street_furniture'
+    | 'greenery';
+
+export const POINT_THEMES: { id: PointTheme; label: string }[] = [
+    { id: 'markings', label: 'Markings' },
+    { id: 'signals', label: 'Signals' },
+    { id: 'vehicles', label: 'Vehicles' },
+    { id: 'street_furniture', label: 'Street Furniture' },
+    { id: 'greenery', label: 'Greenery' },
+];
+
+export const POINT_TYPE_THEMES: Record<PointInfrastructureType, PointTheme> = {
+    arrow_left: 'markings',
+    arrow_forward: 'markings',
+    arrow_right: 'markings',
+    bus_label: 'markings',
+    traffic_light: 'signals',
+    car: 'vehicles',
+    tree: 'greenery',
+    bus_shelter: 'street_furniture',
+    bus: 'vehicles',
+};
+
 export const HEX_COLOR_REGEX = /^#([0-9a-f]{6})$/i;

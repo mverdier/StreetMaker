@@ -23,6 +23,7 @@ export class InspectorPanel {
     private currentGeometryType: string = 'LineString';
     private widthContainer: HTMLElement | null;
     private doubleContainer: HTMLElement | null;
+    private colorContainer: HTMLElement | null;
     private inputSmooth: HTMLInputElement | null;
     private inputRotation: HTMLInputElement | null;
     private rotationValueEl: HTMLElement | null;
@@ -43,6 +44,7 @@ export class InspectorPanel {
         this.widthContainer = this.inputWidth?.closest('.inspector-row, div') || this.inputWidth?.parentElement || null;
         this.doubleContainer = this.inputDouble?.closest('.inspector-row, div') || this.inputDouble?.parentElement || null;
         this.rotationContainer = this.inputRotation?.closest('.inspector-row, div') || this.inputRotation?.parentElement || null;
+        this.colorContainer = document.getElementById("inspector-color-row");
 
         this.isolateEvents();
         this.bindEvents(callbacks);
@@ -60,15 +62,18 @@ export class InspectorPanel {
             if (this.widthContainer) this.widthContainer.style.display = 'none';
             if (this.doubleContainer) this.doubleContainer.style.display = 'none';
             if (this.rotationContainer) this.rotationContainer.style.display = 'none';
+            if (this.colorContainer) this.colorContainer.style.display = '';
         } else if (currentGeometryType === 'LineString') {
             if (this.widthContainer) this.widthContainer.style.display = '';
             if (this.rotationContainer) this.rotationContainer.style.display = 'none';
             if (this.doubleContainer) {
                 this.doubleContainer.style.display = MARKING_TYPES.includes(lineType as LineInfrastructureType) ? 'none' : '';
             }
+            if (this.colorContainer) this.colorContainer.style.display = '';
         } else if (currentGeometryType === 'Point') {
             if (this.rotationContainer) this.rotationContainer.style.display = '';
             if (this.doubleContainer) this.doubleContainer.style.display = 'none';
+            if (this.colorContainer) this.colorContainer.style.display = 'none';
         }
     }
 

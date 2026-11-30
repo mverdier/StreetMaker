@@ -1,6 +1,13 @@
 import type { AddLayerObject } from "maplibre-gl";
 
 export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObject {
+    const isArrow: any = [
+        'any',
+        ['==', ['get', 'infrastructureType'], 'arrow_left'],
+        ['==', ['get', 'infrastructureType'], 'arrow_forward'],
+        ['==', ['get', 'infrastructureType'], 'arrow_right'],
+    ];
+
     const isLargeSprite: any = [
         'any',
         ['==', ['get', 'infrastructureType'], 'traffic_light'],
@@ -13,6 +20,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         'case',
         ['==', ['get', 'infrastructureType'], 'bus_shelter'], 200,
         ['==', ['get', 'infrastructureType'], 'bus'], 280,
+        isArrow, 330,
         isLargeSprite, 330,
         32,
     ];
@@ -21,6 +29,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         'case',
         ['==', ['get', 'infrastructureType'], 'bus_shelter'], 0.005,
         ['==', ['get', 'infrastructureType'], 'bus'], 0.005,
+        isArrow, 0.005,
         isLargeSprite, 0.005,
         0.05,
     ];
@@ -87,6 +96,9 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
                 ['==', ['get', 'infrastructureType'], 'tree'], 'tree-icon',
                 ['==', ['get', 'infrastructureType'], 'bus_shelter'], 'bus-shelter-icon',
                 ['==', ['get', 'infrastructureType'], 'bus'], 'bus-icon',
+                ['==', ['get', 'infrastructureType'], 'arrow_forward'], 'arrow-forward-icon',
+                ['==', ['get', 'infrastructureType'], 'arrow_left'], 'arrow-left-icon',
+                ['==', ['get', 'infrastructureType'], 'arrow_right'], 'arrow-right-icon',
                 ['coalesce', ['get', 'iconName'], ''],
             ],
             'icon-size': scaleExpression as any,

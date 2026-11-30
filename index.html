@@ -204,7 +204,7 @@
             <input type="range" id="inspector-rotation" min="0" max="360" step="1" value="0">
         </div>
 
-        <div class="intermediate-option">
+        <div class="intermediate-option" id="inspector-color-row">
             <label class="option-label">Color (Hex)</label>
             <div class="color-panel">
                 <input id="inspector-color-picker" type="color" class="panel-color-picker" />
@@ -230,29 +230,33 @@
     <div id="single-point-creation-panel" class="creation-panel">
         <h3 class="panel-title">Create Single Point</h3>
 
-        <div class="intermediate-option">
-            <label class="option-label">Infrastructure Type</label>
-            <select id="single-point-panel-type" class="panel-type-selection">
-                <option value="left">Arrow left</option>
+        <div class="intermediate-option" id="single-point-theme-row">
+            <label class="option-label" for="single-point-panel-theme">Theme</label>
+            <select id="single-point-panel-theme" class="panel-type-selection">
+                <option value="all">All</option>
             </select>
         </div>
 
         <div class="intermediate-option">
-            <label class="option-label">Width (m)</label>
-            <input type="number" id="single-point-panel-width" value="1.5" min="0.1" max="10" step="0.1" class="panel-width">
+            <label class="option-label">Type</label>
+            <div id="single-point-icon-grid" class="point-icon-grid" role="listbox" aria-label="Single point types"></div>
         </div>
 
-        <div class="last-option">
-            <label class="option-label">Color (Hex)</label>
-            <div class="color-panel">
-                <input id="single-point-panel-color-picker" type="color" class="panel-color-picker" />
-                <input id="single-point-panel-color-hex" type="text" class="panel-color-hex" />
-            </div>
+        <div class="intermediate-option">
+            <label class="option-label" for="single-point-panel-width">Width (m)</label>
+            <input type="number" id="single-point-panel-width" value="1.5" min="0.1" max="50" step="0.1" class="panel-width">
+        </div>
+
+        <div class="last-option" id="single-point-rotation-row">
+            <label class="option-label" for="single-point-panel-rotation">
+                Rotation: <span id="single-point-panel-rotation-val">0</span>°
+            </label>
+            <input type="range" id="single-point-panel-rotation" min="0" max="360" step="1" value="0">
         </div>
 
         <div class="panel-buttons">
-            <button id="single-point-panel-btn-cancel" class="panel-cancel-button">Cancel</button>
-            <button id="single-point-panel-btn-confirm" class=panel-confirm-button>Start Drawing</button>
+            <button id="single-point-panel-btn-cancel" type="button" class="panel-cancel-button">Cancel</button>
+            <button id="single-point-panel-btn-confirm" type="button" class="panel-confirm-button">Start Drawing</button>
         </div>
     </div>
 
