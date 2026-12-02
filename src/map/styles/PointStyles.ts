@@ -1,12 +1,6 @@
 import type { AddLayerObject } from "maplibre-gl";
 
 export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObject {
-    const isArrow: any = [
-        'any',
-        ['==', ['get', 'infrastructureType'], 'arrow_left'],
-        ['==', ['get', 'infrastructureType'], 'arrow_forward'],
-        ['==', ['get', 'infrastructureType'], 'arrow_right'],
-    ];
 
     const isLargeSprite: any = [
         'any',
@@ -18,18 +12,36 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
 
     const divisorExpr: any = [
         'case',
+        ['==', ['get', 'infrastructureType'], 'arrow_left'], 240,
+        ['==', ['get', 'infrastructureType'], 'arrow_forward'], 200,
+        ['==', ['get', 'infrastructureType'], 'arrow_right'], 240,
+
+        ['==', ['get', 'infrastructureType'], 'planter'], 160,
+
         ['==', ['get', 'infrastructureType'], 'bus_shelter'], 200,
+        ['==', ['get', 'infrastructureType'], 'bicycle_racks'], 184,
+        ['==', ['get', 'infrastructureType'], 'underground_bin'], 100,
+
         ['==', ['get', 'infrastructureType'], 'bus'], 280,
-        isArrow, 330,
+
         isLargeSprite, 330,
         32,
     ];
 
     const minScaleZoom10Expr: any = [
         'case',
+        ['==', ['get', 'infrastructureType'], 'arrow_left'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'arrow_forward'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'arrow_right'], 0.005,
+
+        ['==', ['get', 'infrastructureType'], 'planter'], 0.005,
+
         ['==', ['get', 'infrastructureType'], 'bus_shelter'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'bicycle_racks'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'underground_bin'], 0.005,
+
         ['==', ['get', 'infrastructureType'], 'bus'], 0.005,
-        isArrow, 0.005,
+
         isLargeSprite, 0.005,
         0.05,
     ];
@@ -90,15 +102,22 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
             // Icon properties
             'icon-image': [
                 'case',
-                ['==', ['get', 'infrastructureType'], 'bus_label'], '',
-                ['==', ['get', 'infrastructureType'], 'traffic_light'], 'traffic-light-icon',
-                ['==', ['get', 'infrastructureType'], 'car'], 'car-icon',
-                ['==', ['get', 'infrastructureType'], 'tree'], 'tree-icon',
-                ['==', ['get', 'infrastructureType'], 'bus_shelter'], 'bus-shelter-icon',
-                ['==', ['get', 'infrastructureType'], 'bus'], 'bus-icon',
-                ['==', ['get', 'infrastructureType'], 'arrow_forward'], 'arrow-forward-icon',
                 ['==', ['get', 'infrastructureType'], 'arrow_left'], 'arrow-left-icon',
+                ['==', ['get', 'infrastructureType'], 'arrow_forward'], 'arrow-forward-icon',
                 ['==', ['get', 'infrastructureType'], 'arrow_right'], 'arrow-right-icon',
+                ['==', ['get', 'infrastructureType'], 'bus_label'], '',
+
+                ['==', ['get', 'infrastructureType'], 'traffic_light'], 'traffic-light-icon',
+
+                ['==', ['get', 'infrastructureType'], 'tree'], 'tree-icon',
+                ['==', ['get', 'infrastructureType'], 'planter'], 'planter-icon',
+
+                ['==', ['get', 'infrastructureType'], 'bus_shelter'], 'bus-shelter-icon',
+                ['==', ['get', 'infrastructureType'], 'bicycle_racks'], 'bicycle-racks-icon',
+                ['==', ['get', 'infrastructureType'], 'underground_bin'], 'underground-bin-icon',
+
+                ['==', ['get', 'infrastructureType'], 'bus'], 'bus-icon',
+                ['==', ['get', 'infrastructureType'], 'car'], 'car-icon',
                 ['coalesce', ['get', 'iconName'], ''],
             ],
             'icon-size': scaleExpression as any,

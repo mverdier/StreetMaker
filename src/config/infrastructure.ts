@@ -119,7 +119,10 @@ export const POLYGON_INFRASTRUCTURE_SPECS: Record<PolygonInfrastructureType, Pol
 
 // SINGLE POINT INFRASTRUCTURE
 export type PointInfrastructureType = 'arrow_left' | 'arrow_forward' | 'arrow_right' | 'bus_label'
-    | 'traffic_light' | 'car' | 'tree' | 'bus_shelter' | 'bus';
+    | 'traffic_light'
+    | 'tree' | 'planter'
+    | 'bus_shelter' | 'bicycle_racks' | 'underground_bin'
+    | 'bus' | 'car';
 
 export interface PointInfrastructureConfig {
     color: string;
@@ -132,11 +135,18 @@ export const POINT_INFRASTRUCTURE_SPECS: Record<PointInfrastructureType, PointIn
     arrow_forward: { color: '#ffffff', widthMeters: 3.0, rotation: 0 },
     arrow_right: { color: '#ffffff', widthMeters: 3.0, rotation: 0 },
     bus_label: { color: '#ffffff', widthMeters: 2.5, rotation: 0 },
+
     traffic_light: { color: '#000000', widthMeters: 2.0, rotation: 0 },
-    car: { color: '#000000', widthMeters: 2.1, rotation: 0 },
+
     tree: { color: '#2e7d32', widthMeters: 10.0, rotation: 0 },
+    planter: { color: '#000000', widthMeters: 1.5, rotation: 0 },
+
     bus_shelter: { color: '#000000', widthMeters: 4.0, rotation: 0 },
+    bicycle_racks: { color: '#000000', widthMeters: 1.5, rotation: 0 },
+    underground_bin: { color: '#000000', widthMeters: 1.7, rotation: 0 },
+
     bus: { color: '#000000', widthMeters: 12.0, rotation: 0 },
+    car: { color: '#000000', widthMeters: 2.1, rotation: 0 },
 };
 
 export const SINGLE_POINT_TYPES: PointInfrastructureType[] = [
@@ -144,11 +154,18 @@ export const SINGLE_POINT_TYPES: PointInfrastructureType[] = [
     'arrow_forward',
     'arrow_right',
     'bus_label',
+
     'traffic_light',
-    'car',
+
     'tree',
+    'planter',
+
     'bus_shelter',
+    'bicycle_racks',
+    'underground_bin',
+
     'bus',
+    'car',
 ];
 
 export type PointTheme =
@@ -171,11 +188,18 @@ export const POINT_TYPE_THEMES: Record<PointInfrastructureType, PointTheme> = {
     arrow_forward: 'markings',
     arrow_right: 'markings',
     bus_label: 'markings',
+
     traffic_light: 'signals',
-    car: 'vehicles',
+
     tree: 'greenery',
+    planter: 'greenery',
+
     bus_shelter: 'street_furniture',
+    bicycle_racks: 'street_furniture',
+    underground_bin: 'street_furniture',
+
     bus: 'vehicles',
+    car: 'vehicles',
 };
 
 export const HEX_COLOR_REGEX = /^#([0-9a-f]{6})$/i;

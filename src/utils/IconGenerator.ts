@@ -2,25 +2,39 @@ import { Map } from 'maplibre-gl';
 import type {PointInfrastructureType} from "../config/infrastructure";
 
 export const POINT_SVG_PATHS: Partial<Record<PointInfrastructureType, string>> = {
-    traffic_light: '../resources/single_points/traffic_light_wikimedia.svg',
-    car: '../resources/single_points/car_top_svgrepo.svg',
-    tree: '../resources/single_points/tree.svg',
-    bus_shelter: '../resources/single_points/bus_shelter.svg',
-    bus: '../resources/single_points/bus.svg',
-    arrow_forward: '../resources/single_points/road_marking_forward.svg',
     arrow_left: '../resources/single_points/road_marking_left.svg',
+    arrow_forward: '../resources/single_points/road_marking_forward.svg',
     arrow_right: '../resources/single_points/road_marking_right.svg',
+
+    traffic_light: '../resources/single_points/traffic_light_wikimedia.svg',
+
+    tree: '../resources/single_points/tree.svg',
+    planter: '../resources/single_points/planter.svg',
+
+    bus_shelter: '../resources/single_points/bus_shelter.svg',
+    bicycle_racks: '../resources/single_points/bicycle_racks.svg',
+    underground_bin: '../resources/single_points/underground_bin.svg',
+
+    bus: '../resources/single_points/bus.svg',
+    car: '../resources/single_points/car_top_svgrepo.svg',
 };
 
 const POINT_ICON_NAMES: Partial<Record<PointInfrastructureType, string>> = {
-    traffic_light: 'traffic-light-icon',
-    car: 'car-icon',
-    tree: 'tree-icon',
-    bus_shelter: 'bus-shelter-icon',
-    bus: 'bus-icon',
-    arrow_forward: 'arrow-forward-icon',
     arrow_left: 'arrow-left-icon',
+    arrow_forward: 'arrow-forward-icon',
     arrow_right: 'arrow-right-icon',
+
+    traffic_light: 'traffic-light-icon',
+
+    tree: 'tree-icon',
+    planter: 'planter-icon',
+
+    bus_shelter: 'bus-shelter-icon',
+    bicycle_racks: 'bicycle-racks-icon',
+    underground_bin: 'underground-bin-icon',
+
+    bus: 'bus-icon',
+    car: 'car-icon',
 };
 
 export function registerMapIcons(map: Map): void {

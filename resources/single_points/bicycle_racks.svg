@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 110" width="184" height="220">
+    <defs>
+        <filter id="bike-shadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="1.5" dy="2.5" stdDeviation="1.5" flood-color="#000000" flood-opacity="0.28" />
+        </filter>
+
+        <linearGradient id="rack-metal" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#a6b0b8" />
+            <stop offset="50%" stop-color="#7c868e" />
+            <stop offset="100%" stop-color="#596269" />
+        </linearGradient>
+
+        <linearGradient id="bike-frame" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#1f4e78" />
+            <stop offset="100%" stop-color="#2e6fa3" />
+        </linearGradient>
+    </defs>
+
+    <g id="bicycle-racks" filter="url(#bike-shadow)">
+        <g id="rack-1">
+            <rect x="23" y="6" width="6" height="8" rx="1.5" fill="#475057" />
+            <rect x="81" y="6" width="6" height="8" rx="1.5" fill="#475057" />
+            <rect x="25" y="7.5" width="60" height="5" rx="2.5" fill="url(#rack-metal)" stroke="#3d454b" stroke-width="0.6" />
+            <line x1="27" y1="8.8" x2="83" y2="8.8" stroke="#d5dde3" stroke-width="0.7" opacity="0.75" />
+        </g>
+
+        <g id="rack-2">
+            <rect x="23" y="51" width="6" height="8" rx="1.5" fill="#475057" />
+            <rect x="81" y="51" width="6" height="8" rx="1.5" fill="#475057" />
+            <rect x="25" y="52.5" width="60" height="5" rx="2.5" fill="url(#rack-metal)" stroke="#3d454b" stroke-width="0.6" />
+            <line x1="27" y1="53.8" x2="83" y2="53.8" stroke="#d5dde3" stroke-width="0.7" opacity="0.75" />
+        </g>
+
+        <g id="rack-3">
+            <rect x="23" y="96" width="6" height="8" rx="1.5" fill="#475057" />
+            <rect x="81" y="96" width="6" height="8" rx="1.5" fill="#475057" />
+            <rect x="25" y="97.5" width="60" height="5" rx="2.5" fill="url(#rack-metal)" stroke="#3d454b" stroke-width="0.6" />
+            <line x1="27" y1="98.8" x2="83" y2="98.8" stroke="#d5dde3" stroke-width="0.7" opacity="0.75" />
+        </g>
+    </g>
+
+    <g id="parked-bicycle" filter="url(#bike-shadow)" transform="translate(55, 86)">
+        <rect x="-50" y="-3.2" width="32" height="6.4" rx="3.2" fill="#23272a" stroke="#111315" stroke-width="0.6" />
+        <rect x="18" y="-3.2" width="32" height="6.4" rx="3.2" fill="#23272a" stroke="#111315" stroke-width="0.6" />
+
+        <rect x="-46" y="-5.5" width="24" height="11" rx="1.5" fill="none" stroke="#3a4045" stroke-width="1.1" />
+        <line x1="-46" y1="0" x2="-22" y2="0" stroke="#3a4045" stroke-width="0.9" />
+
+        <path d="M -32,0 L -6,0 L 8,0" fill="none" stroke="#183b5c" stroke-width="4.4" stroke-linecap="round" />
+        <line x1="-22" y1="0" x2="20" y2="0" stroke="url(#bike-frame)" stroke-width="3.6" stroke-linecap="round" />
+        <path d="M -34,-2.8 L -14,-1.5 L 18,-2.2" fill="none" stroke="#3b82b8" stroke-width="1.2" stroke-linecap="round" opacity="0.85" />
+        <path d="M -34,2.8 L -14,1.5 L 18,2.2" fill="none" stroke="#142f49" stroke-width="1.2" stroke-linecap="round" opacity="0.85" />
+        <circle cx="-4" cy="0" r="3.4" fill="#23272a" stroke="#4a5258" stroke-width="0.7" />
+        <rect x="-6.5" y="-8.5" width="5" height="2.4" rx="0.6" fill="#3a4045" />
+        <rect x="-6.5" y="6.1" width="5" height="2.4" rx="0.6" fill="#3a4045" />
+
+        <ellipse cx="-14" cy="0" rx="6.5" ry="4.2" fill="#3b281e" stroke="#221610" stroke-width="0.7" />
+
+        <path d="M 18,-17 Q 23,0 18,17" fill="none" stroke="#2c3237" stroke-width="2.4" stroke-linecap="round" />
+        <line x1="18" y1="-17" x2="16.5" y2="-13.5" stroke="#3b281e" stroke-width="3" stroke-linecap="round" />
+        <line x1="18" y1="17" x2="16.5" y2="13.5" stroke="#3b281e" stroke-width="3" stroke-linecap="round" />
+
+        <circle cx="24" cy="0" r="2.2" fill="#e8e2b8" stroke="#5c5942" stroke-width="0.5" />
+    </g>
+</svg>

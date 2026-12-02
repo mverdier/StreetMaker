@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="66 66 100 100" width="100" height="100">
+    <defs>
+
+        <filter id="container-shadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="1.5" dy="2.5" stdDeviation="1.5" flood-color="#000000" flood-opacity="0.28" />
+        </filter>
+
+
+        <linearGradient id="metal-plate" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#A9ACB6" />
+            <stop offset="50%" stop-color="#758089" />
+            <stop offset="100%" stop-color="#555e66" />
+        </linearGradient>
+
+
+        <linearGradient id="chute-body" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#A9ACB6" />
+            <stop offset="55%" stop-color="#4e565e" />
+            <stop offset="100%" stop-color="#394046" />
+        </linearGradient>
+
+
+        <linearGradient id="slot-recess" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#14171a" />
+            <stop offset="100%" stop-color="#2a2f34" />
+        </linearGradient>
+    </defs>
+
+    <g id="underground-container" filter="url(#container-shadow)">
+
+        <rect x="70" y="70" width="90" height="90" rx="2" ry="2" fill="url(#metal-plate)" stroke="#3d454c" stroke-width="1.3" />
+
+
+        <rect x="76" y="76" width="78" height="78" rx="1" ry="1" fill="none" stroke="#394046" stroke-width="0.8" stroke-dasharray="6 2" opacity="0.65" />
+
+
+        <line x1="72" y1="72" x2="158" y2="72" stroke="#c7d0d6" stroke-width="0.9" opacity="0.65" />
+
+
+        <g fill="#3a4147" stroke="#b6c0c8" stroke-width="0.4">
+            <circle cx="74.5" cy="74.5" r="1.4" />
+            <circle cx="155.5" cy="74.5" r="1.4" />
+            <circle cx="74.5" cy="155.5" r="1.4" />
+            <circle cx="155.5" cy="155.5" r="1.4" />
+        </g>
+
+
+        <g id="waste-intake">
+            <rect x="93" y="82" width="44" height="33" rx="4" ry="4" fill="url(#chute-body)" stroke="#2e343a" stroke-width="1.2" />
+
+            <line x1="97" y1="84" x2="133" y2="84" stroke="#b3bcc4" stroke-width="0.9" stroke-linecap="round" opacity="0.65" />
+
+            <rect x="99" y="94" width="32" height="15" rx="2.5" fill="url(#slot-recess)" stroke="#252a2e" stroke-width="1" />
+
+            <line x1="102" y1="101.5" x2="128" y2="101.5" stroke="#454d54" stroke-width="0.8" opacity="0.8" />
+
+            <circle cx="115" cy="88" r="3.6" fill="#525b63" stroke="#282d32" stroke-width="0.85" />
+            <circle cx="115" cy="88" r="1.3" fill="#1e2226" />
+        </g>
+    </g>
+</svg>

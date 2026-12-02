@@ -25,6 +25,7 @@ export class InspectorPanel {
     private doubleContainer: HTMLElement | null;
     private colorContainer: HTMLElement | null;
     private inputSmooth: HTMLInputElement | null;
+    private smoothContainer: HTMLElement | null;
     private inputRotation: HTMLInputElement | null;
     private rotationValueEl: HTMLElement | null;
     private rotationContainer: HTMLElement | null;
@@ -45,6 +46,7 @@ export class InspectorPanel {
         this.doubleContainer = this.inputDouble?.closest('.inspector-row, div') || this.inputDouble?.parentElement || null;
         this.rotationContainer = this.inputRotation?.closest('.inspector-row, div') || this.inputRotation?.parentElement || null;
         this.colorContainer = document.getElementById("inspector-color-row");
+        this.smoothContainer = document.getElementById("inspector-smooth-row");
 
         this.isolateEvents();
         this.bindEvents(callbacks);
@@ -63,6 +65,7 @@ export class InspectorPanel {
             if (this.doubleContainer) this.doubleContainer.style.display = 'none';
             if (this.rotationContainer) this.rotationContainer.style.display = 'none';
             if (this.colorContainer) this.colorContainer.style.display = '';
+            if (this.smoothContainer) this.smoothContainer.style.display = '';
         } else if (currentGeometryType === 'LineString') {
             if (this.widthContainer) this.widthContainer.style.display = '';
             if (this.rotationContainer) this.rotationContainer.style.display = 'none';
@@ -70,10 +73,12 @@ export class InspectorPanel {
                 this.doubleContainer.style.display = MARKING_TYPES.includes(lineType as LineInfrastructureType) ? 'none' : '';
             }
             if (this.colorContainer) this.colorContainer.style.display = '';
+            if (this.smoothContainer) this.smoothContainer.style.display = '';
         } else if (currentGeometryType === 'Point') {
             if (this.rotationContainer) this.rotationContainer.style.display = '';
             if (this.doubleContainer) this.doubleContainer.style.display = 'none';
             if (this.colorContainer) this.colorContainer.style.display = 'none';
+            if (this.smoothContainer) this.smoothContainer.style.display = 'none';
         }
     }
 
