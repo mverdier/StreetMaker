@@ -7,6 +7,7 @@ interface RectangleSelectToolOptions {
     onGeometryChange: () => void;
     onUpdateHandles: () => void;
     onHideHandles: () => void;
+    onCommitChange?: (label?: string) => void;
 }
 
 interface SelectedVertex {
@@ -21,6 +22,7 @@ export class RectangleSelectTool {
     private onGeometryChange: () => void;
     private onUpdateHandles: () => void;
     private onHideHandles: () => void;
+    private onCommitChange?: (label?: string) => void;
 
     private isActive: boolean = false;
     private isDrawingBox: boolean = false;
@@ -30,6 +32,7 @@ export class RectangleSelectTool {
     private selectedVertices: SelectedVertex[] = [];
     private isDraggingVertices: boolean = false;
     private dragStartMouse: { x: number; y: number } | null = null;
+    private hasMovedDuringDrag: boolean = false;
 
     constructor(options: RectangleSelectToolOptions) {
         this.map = options.map;
@@ -37,6 +40,7 @@ export class RectangleSelectTool {
         this.onGeometryChange = options.onGeometryChange;
         this.onUpdateHandles = options.onUpdateHandles;
         this.onHideHandles = options.onHideHandles;
+        this.onCommitChange = options.onCommitChange;
 
         this.initGlobalListeners();
     }
@@ -97,6 +101,7 @@ export class RectangleSelectTool {
 
         if (this.selectedVertices.length > 0 && this.isPointNearSelectedVertices(point)) {
             this.isDraggingVertices = true;
+            this.hasMovedDuringDrag = false;
             this.dragStartMouse = { x: point.x, y: point.y };
             e.originalEvent.stopPropagation();
             e.originalEvent.preventDefault();
@@ -124,6 +129,9 @@ export class RectangleSelectTool {
         if (this.isDraggingVertices && this.dragStartMouse) {
             const dx = point.x - this.dragStartMouse.x;
             const dy = point.y - this.dragStartMouse.y;
+            if (dx === 0 && dy === 0) return;
+
+            this.hasMovedDuringDrag = true;
             this.dragStartMouse = { x: point.x, y: point.y };
 
             this.translateSelectedVertices(dx, dy);
@@ -144,9 +152,15 @@ export class RectangleSelectTool {
 
     private handleMouseUp = (_e: MapMouseEvent): void => {
         if (this.isDraggingVertices) {
+            const didMove = this.hasMovedDuringDrag;
             this.isDraggingVertices = false;
+            this.hasMovedDuringDrag = false;
             this.dragStartMouse = null;
             this.map.dragPan.enable();
+
+            if (didMove) {
+                this.onCommitChange?.('Move vertices');
+            }
             return;
         }
 

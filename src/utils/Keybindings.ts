@@ -3,12 +3,12 @@ export interface KeybindingActions {
     closeEverything: () => void;
     trashDraw: () => void;
     updateExtensionHandles: () => void;
+    undo: () => void;
+    redo: () => void;
 }
 
 export function setupKeybindings(actions: KeybindingActions): void {
     window.addEventListener('keydown', (e: KeyboardEvent) => {
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
-
         const target = e.target as HTMLElement | null;
         if (
             target &&
@@ -19,6 +19,23 @@ export function setupKeybindings(actions: KeybindingActions): void {
         ) {
             return;
         }
+
+        const hasModifier = e.ctrlKey || e.metaKey;
+        if (hasModifier && !e.altKey) {
+            const key = e.key.toLowerCase();
+            if (key === 'z' && !e.shiftKey) {
+                e.preventDefault();
+                actions.undo();
+                return;
+            }
+            if (key === 'y' || (key === 'z' && e.shiftKey)) {
+                e.preventDefault();
+                actions.redo();
+                return;
+            }
+        }
+
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
 
         if (e.key === 'n' || e.key === 'N') {
             e.preventDefault();

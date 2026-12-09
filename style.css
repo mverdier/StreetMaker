@@ -143,6 +143,17 @@ kbd {
     z-index: 10;
 }
 
+#editor-controls #btn-undo:disabled,
+#editor-controls #btn-redo:disabled {
+    display: flex;
+    opacity: 0.4;
+    background-color: #f3f4f6;
+    border-color: #a7aaad;
+    color: #9ca3af;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
 .control-button {
     width: 36px;
     height: 36px;

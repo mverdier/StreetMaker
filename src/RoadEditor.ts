@@ -43,6 +43,7 @@ import {setupKeybindings} from "./utils/Keybindings";
 import {PanelManager} from "./ui/PanelManager";
 import {processGeometryFeatures} from "./utils/GeometryProcessor";
 import { RectangleSelectTool } from './map/RectangleSelectTool';
+import { HistoryManager } from './utils/HistoryManager';
 import {
     getRectSelectBoxLayerSpec, getRectSelectBoxSourceSpec,
     getRectSelectVerticesLayerSpec,
@@ -155,6 +156,7 @@ class RoadEditor {
         iconName: 'arrow-forward-icon',
     };
 
+    private history = new HistoryManager<GeoJSON.FeatureCollection>();
     private lastConfig: LastConfig | null = null;
     private infraOverrides: StoredInfraOverrides = loadInfraOverrides();
     private guidedTour!: GuidedTour;
@@ -303,14 +305,17 @@ class RoadEditor {
         this.map.on('draw.create' as any, (e: any) => {
             this.handleCreate(e);
             this.extensionHandleManager.updateHandles();
+            this.recordHistory('Create');
         });
         this.map.on('draw.update' as any, (_e: any) => {
             this.handleGeometryChange();
             this.extensionHandleManager.updateHandles();
+            this.recordHistory('Edit');
         });
         this.map.on('draw.delete' as any, (_e: any) => {
             this.handleGeometryChange();
             this.extensionHandleManager.updateHandles();
+            this.recordHistory('Delete');
         });
         this.map.on('draw.render' as any, () => {
             this.handleGeometryChange();
@@ -386,6 +391,7 @@ class RoadEditor {
             this.setupPanels();
             this.setupFileImportExport();
             this.setupAutoSave();
+            this.bindHistoryControls();
 
             this.measureTool = new MeasureTool(this.map);
             this.splitTool = new SplitTool({
@@ -420,6 +426,7 @@ class RoadEditor {
                 onGeometryChange: () => this.handleGeometryChange(),
                 onUpdateHandles: () => this.extensionHandleManager.updateHandles(),
                 onHideHandles: () => this.extensionHandleManager.hideHandles(),
+                onCommitChange: (label) => this.recordHistory(label ?? 'Move vertices'),
             });
             this.bindRectSelectButton();
 
@@ -520,6 +527,7 @@ class RoadEditor {
             setDrawData: (geojson) => this.draw.set(geojson),
             handleGeometryChange: () => this.handleGeometryChange(),
             fitMapToGeoJSON: (geojson) => this.fitMapToGeoJSON(geojson, false),
+            onLoaded: () => this.resetHistoryBaseline('Initial'),
         });
     }
 
@@ -530,6 +538,7 @@ class RoadEditor {
             setDrawData: (geojson) => this.draw.set(geojson),
             handleGeometryChange: () => this.handleGeometryChange(),
             fitMapToGeoJSON: (geojson) => this.fitMapToGeoJSON(geojson, true),
+            onProjectLoaded: (label) => this.recordHistory(label ?? 'Load project'),
         });
     }
 
@@ -556,6 +565,7 @@ class RoadEditor {
                     this.selectedFeatureId = null;
                     this.panelManager.inspectorPanel.close();
                     this.extensionHandleManager.updateHandles();
+                    this.recordHistory('Delete feature');
                     this.handleGeometryChange();
                 }
             },
@@ -599,6 +609,7 @@ class RoadEditor {
             this.updateActiveLayerPaint(props.color, props.widthMeters);
         }
 
+        this.recordHistory('Update property');
         this.handleGeometryChange();
     }
 
@@ -908,6 +919,8 @@ class RoadEditor {
             closeEverything: () => this.closeEverything(),
             trashDraw: () => this.draw.trash(),
             updateExtensionHandles: () => this.extensionHandleManager.updateHandles(),
+            undo: () => this.undo(),
+            redo: () => this.redo(),
         });
     }
     private setGlobalOverlayOpacity(opacity: number): void {
@@ -1094,6 +1107,7 @@ class RoadEditor {
         this.draw.setFeatureProperty(this.selectedFeatureId, 'zIndex', newZ);
 
         this.draw.changeMode('simple_select', { featureIds: [this.selectedFeatureId] });
+        this.recordHistory('Reorder layer');
         this.handleGeometryChange();
         this.extensionHandleManager.updateHandles();
     }
@@ -1253,6 +1267,11 @@ class RoadEditor {
                     description: 'All of your data is stored on your browser. No accounts, no cloud, all local storage. We recommend exporting it to save your data to a file, that way you can always get it back later.',
                     advanceHint: 'When you reload, it\'ll still be there unless the browser\'s data was cleared.',
                     selector: ['#btn-import', '#btn-export'],
+                },{
+                    id: 'undo-redo',
+                    title: 'Undo and Redo',
+                    description: 'You can press these buttons to undo or redo a task. You can also hit ctrl+Z (cmd+Z on macOS) to undo, and ctrl+Y (cmd+Y) to redo.',
+                    selector: ['#btn-undo', '#btn-redo'],
                 },
                 {
                     id: 'settings-panel',
@@ -1266,11 +1285,114 @@ class RoadEditor {
                         this.panelManager.settingsPanel.toggle();
                     },
                 },
+                {
+                    id: 'examples',
+                    title: 'Examples',
+                    description: 'Try some examples if you want some inspiration on how to get started, or feel free to get right to designing on your own.',
+                    selector: ['#example-buttons'],
+                    dimmed: true,
+                    onEnter: () => {
+                        this.closeEverything();
+                        this.panelManager.settingsPanel.toggle();
+                    },
+                },
             ],
             () => {
                 this.closeEverything();
             }
         );
+    }
+
+    private getFeatureCollectionSnapshot(): GeoJSON.FeatureCollection {
+        const data = this.draw.getAll() as GeoJSON.FeatureCollection;
+        return typeof structuredClone === 'function'
+            ? structuredClone(data)
+            : (JSON.parse(JSON.stringify(data)) as GeoJSON.FeatureCollection);
+    }
+
+    private recordHistory(label?: string): void {
+        this.history.push(this.getFeatureCollectionSnapshot(), label);
+    }
+
+    private applyHistorySnapshot(snapshot: GeoJSON.FeatureCollection): void {
+        this.history.runWithoutRecording(() => {
+            this.selectedFeatureId = null;
+            this.panelManager?.inspectorPanel.close();
+            this.extensionHandleManager?.hideHandles();
+            this.rectSelectTool?.clearSelection();
+
+            this.draw.set(snapshot);
+            if (snapshot.features.length > 0 && !this.hasAnyFeatureInViewport(snapshot)) {
+                this.fitMapToGeoJSON(snapshot, true);
+            }
+            this.handleGeometryChange();
+            saveProjectToLocalStorage(this.draw.getAll());
+        });
+    }
+
+    public undo(): void {
+        const prev = this.history.undo();
+        if (prev) {
+            this.applyHistorySnapshot(prev);
+        }
+    }
+
+    public redo(): void {
+        const next = this.history.redo();
+        if (next) {
+            this.applyHistorySnapshot(next);
+        }
+    }
+
+    private bindHistoryControls(): void {
+        const btnUndo = document.getElementById('btn-undo') as HTMLButtonElement | null;
+        const btnRedo = document.getElementById('btn-redo') as HTMLButtonElement | null;
+
+        btnUndo?.addEventListener('click', () => this.undo());
+        btnRedo?.addEventListener('click', () => this.redo());
+
+        this.history.subscribe(({ canUndo, canRedo }) => {
+            if (btnUndo) btnUndo.disabled = !canUndo;
+            if (btnRedo) btnRedo.disabled = !canRedo;
+        });
+    }
+
+    public resetHistoryBaseline(label = 'Initial'): void {
+        this.history.reset(this.getFeatureCollectionSnapshot(), label);
+    }
+
+    private hasAnyFeatureInViewport(geojson: GeoJSON.FeatureCollection): boolean {
+        if (!geojson.features || geojson.features.length === 0) return true;
+
+        const bounds = this.map.getBounds();
+
+        const coordInBounds = (coord: unknown): boolean => {
+            if (!Array.isArray(coord) || coord.length < 2) return false;
+            const [lng, lat] = coord;
+            return typeof lng === 'number' && typeof lat === 'number' && bounds.contains([lng, lat]);
+        };
+
+        const coordsInGeometry = (geom: GeoJSON.Geometry | null | undefined): boolean => {
+            if (!geom) return false;
+            switch (geom.type) {
+                case 'Point':
+                    return coordInBounds(geom.coordinates);
+                case 'MultiPoint':
+                case 'LineString':
+                    return geom.coordinates.some(coordInBounds);
+                case 'MultiLineString':
+                case 'Polygon':
+                    return geom.coordinates.some((ring) => ring.some(coordInBounds));
+                case 'MultiPolygon':
+                    return geom.coordinates.some((poly) => poly.some((ring) => ring.some(coordInBounds)));
+                case 'GeometryCollection':
+                    return geom.geometries.some(coordsInGeometry);
+                default:
+                    return false;
+            }
+        };
+
+        return geojson.features.some((f) => coordsInGeometry(f.geometry));
     }
 }
 

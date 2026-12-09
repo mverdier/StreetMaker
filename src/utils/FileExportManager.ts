@@ -8,6 +8,8 @@ export interface FileExportActions {
     setDrawData: (geojson: GeoJSON.FeatureCollection) => void;
     handleGeometryChange: () => void;
     fitMapToGeoJSON: (geojson: GeoJSON.FeatureCollection) => void;
+    onLoaded?: () => void;
+    onProjectLoaded?: (label?: string) => void;
 }
 
 /**
@@ -41,6 +43,8 @@ export function loadSavedProject(actions: FileExportActions): boolean {
         setTimeout(() => {
             actions.setDrawData(parsedData);
             actions.handleGeometryChange();
+            actions.onProjectLoaded?.();
+            actions.onLoaded?.();
             actions.fitMapToGeoJSON(parsedData);
             console.log(`Successfully restored ${parsedData.features.length} feature(s) from auto-save.`);
         }, 50);
@@ -100,6 +104,7 @@ export function setupFileImportExport(actions: FileExportActions): void {
             const geojson = await parseGeoJSONFile(file);
             actions.setDrawData(geojson);
             actions.handleGeometryChange();
+            actions.onProjectLoaded?.('Import file');
             actions.fitMapToGeoJSON(geojson);
             saveProjectToLocalStorage(geojson);
             console.log(`Successfully imported and saved ${geojson.features.length} feature(s).`);
@@ -136,6 +141,7 @@ async function loadExampleProject(actions: FileExportActions, fileName: string):
         const geojson = await parseGeoJSONFile(file);
         actions.setDrawData(geojson);
         actions.handleGeometryChange();
+        actions.onProjectLoaded?.('Load example');
         actions.fitMapToGeoJSON(geojson);
         saveProjectToLocalStorage(geojson);
         console.log(`Successfully imported and saved ${geojson.features.length} feature(s).`);
