@@ -118,7 +118,7 @@ export const POLYGON_INFRASTRUCTURE_SPECS: Record<PolygonInfrastructureType, Pol
 };
 
 // SINGLE POINT INFRASTRUCTURE
-export type PointInfrastructureType = 'arrow_left' | 'arrow_forward' | 'arrow_right' | 'bus_label'
+export type PointInfrastructureType = 'arrow_left' | 'arrow_forward' | 'arrow_right' | 'bus_label' | 'bicycle_logo'
     | 'traffic_light'
     | 'tree' | 'planter'
     | 'bus_shelter' | 'bicycle_racks' | 'underground_bin'
@@ -135,6 +135,7 @@ export const POINT_INFRASTRUCTURE_SPECS: Record<PointInfrastructureType, PointIn
     arrow_forward: { color: '#ffffff', widthMeters: 3.0, rotation: 0 },
     arrow_right: { color: '#ffffff', widthMeters: 3.0, rotation: 0 },
     bus_label: { color: '#ffffff', widthMeters: 2.5, rotation: 0 },
+    bicycle_logo: { color: '#ffffff', widthMeters: 1, rotation: 0 },
 
     traffic_light: { color: '#000000', widthMeters: 2.0, rotation: 0 },
 
@@ -154,6 +155,7 @@ export const SINGLE_POINT_TYPES: PointInfrastructureType[] = [
     'arrow_forward',
     'arrow_right',
     'bus_label',
+    'bicycle_logo',
 
     'traffic_light',
 
@@ -188,6 +190,7 @@ export const POINT_TYPE_THEMES: Record<PointInfrastructureType, PointTheme> = {
     arrow_forward: 'markings',
     arrow_right: 'markings',
     bus_label: 'markings',
+    bicycle_logo: 'markings',
 
     traffic_light: 'signals',
 

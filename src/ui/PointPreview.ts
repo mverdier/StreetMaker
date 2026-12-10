@@ -1,10 +1,11 @@
 import type { PointInfrastructureType } from '../config/infrastructure';
 import { POINT_SVG_PATHS } from '../utils/IconGenerator';
 
-const ARROW_TYPES = new Set<PointInfrastructureType>([
+const NEEDS_BACKGROUND_TYPES = new Set<PointInfrastructureType>([
     'arrow_left',
     'arrow_forward',
     'arrow_right',
+    'bicycle_logo',
 ]);
 
 function createBusLabelCanvas(): HTMLCanvasElement {
@@ -28,7 +29,7 @@ export function createPointPreviewElement(type: PointInfrastructureType): HTMLEl
     const el = document.createElement('div');
     el.className = 'point-tile-preview';
 
-    if (ARROW_TYPES.has(type) || type == 'bus_label') {
+    if (NEEDS_BACKGROUND_TYPES.has(type) || type == 'bus_label') {
         el.classList.add('point-tile-preview-background');
     }
 
@@ -39,8 +40,8 @@ export function createPointPreviewElement(type: PointInfrastructureType): HTMLEl
         img.alt = '';
         img.draggable = false;
         img.style.display = 'block';
-        img.style.maxWidth = ARROW_TYPES.has(type) ? '28px' : '40px';
-        img.style.maxHeight = ARROW_TYPES.has(type) ? '28px' : '40px';
+        img.style.maxWidth = NEEDS_BACKGROUND_TYPES.has(type) ? '28px' : '40px';
+        img.style.maxHeight = NEEDS_BACKGROUND_TYPES.has(type) ? '28px' : '40px';
         img.style.width = 'auto';
         img.style.height = 'auto';
         el.appendChild(img);

@@ -5,6 +5,7 @@ export const POINT_SVG_PATHS: Partial<Record<PointInfrastructureType, string>> =
     arrow_left: '../resources/single_points/road_marking_left.svg',
     arrow_forward: '../resources/single_points/road_marking_forward.svg',
     arrow_right: '../resources/single_points/road_marking_right.svg',
+    bicycle_logo: '../resources/single_points/bicycle_logo_svgrepo.svg',
 
     traffic_light: '../resources/single_points/traffic_light_wikimedia.svg',
 
@@ -23,6 +24,7 @@ const POINT_ICON_NAMES: Partial<Record<PointInfrastructureType, string>> = {
     arrow_left: 'arrow-left-icon',
     arrow_forward: 'arrow-forward-icon',
     arrow_right: 'arrow-right-icon',
+    bicycle_logo: 'bicycle-logo-icon',
 
     traffic_light: 'traffic-light-icon',
 

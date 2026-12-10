@@ -15,6 +15,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         ['==', ['get', 'infrastructureType'], 'arrow_left'], 240,
         ['==', ['get', 'infrastructureType'], 'arrow_forward'], 200,
         ['==', ['get', 'infrastructureType'], 'arrow_right'], 240,
+        ['==', ['get', 'infrastructureType'], 'bicycle_logo'], 800,
 
         ['==', ['get', 'infrastructureType'], 'planter'], 160,
 
@@ -33,6 +34,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         ['==', ['get', 'infrastructureType'], 'arrow_left'], 0.005,
         ['==', ['get', 'infrastructureType'], 'arrow_forward'], 0.005,
         ['==', ['get', 'infrastructureType'], 'arrow_right'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'bicycle_logo'], 0.005,
 
         ['==', ['get', 'infrastructureType'], 'planter'], 0.005,
 
@@ -106,6 +108,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
                 ['==', ['get', 'infrastructureType'], 'arrow_forward'], 'arrow-forward-icon',
                 ['==', ['get', 'infrastructureType'], 'arrow_right'], 'arrow-right-icon',
                 ['==', ['get', 'infrastructureType'], 'bus_label'], '',
+                ['==', ['get', 'infrastructureType'], 'bicycle_logo'], 'bicycle-logo-icon',
 
                 ['==', ['get', 'infrastructureType'], 'traffic_light'], 'traffic-light-icon',
 
