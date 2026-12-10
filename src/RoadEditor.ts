@@ -438,6 +438,9 @@ class RoadEditor {
 
             this.loadSavedProject();
         });
+
+        (window as unknown as { loadServerExport?: (relativePath: string) => Promise<void> }).loadServerExport =
+            (relativePath: string) => this.loadServerExport(relativePath);
     }
 
     private initExtensionHandleManager(): void {
