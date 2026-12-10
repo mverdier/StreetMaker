@@ -1,6 +1,7 @@
 import { downloadGeoJSON, parseGeoJSONFile } from './FileHandler';
 
 const EXPORT_ENDPOINT = '/api/exports';
+const EXPORT_FILE_ENDPOINT = '/api/exports/file';
 const SESSION_ID_KEY = 'road_editor_client_session_id';
 const AUTOSAVE_KEY = 'road_editor_autosave';
 
@@ -190,4 +191,35 @@ function recordExportCopy(geojson: GeoJSON.FeatureCollection): void {
             //Nothing, so it doesn't block the user if the export fails
         })
         .finally(() => clearTimeout(timer));
+}
+
+export async function loadExportFromServer(
+    actions: FileExportActions,
+    relativePath: string
+): Promise<void> {
+    const cleanedPath = relativePath.trim().replace(/^\/+/, '');
+    if (!cleanedPath) {
+        throw new Error('A relative export path is required (e.g. 2026-12-10/<uuid>.geojson).');
+    }
+
+    actions.deactivateMeasureTool();
+
+    const url = `${EXPORT_FILE_ENDPOINT}?path=${encodeURIComponent(cleanedPath)}`;
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`Failed to load export from server (${response.status} ${response.statusText})`);
+    }
+
+    const rawText = await response.text();
+    const file = new File([rawText], cleanedPath.split('/').pop() || 'export.geojson', {
+        type: 'application/geo+json',
+    });
+
+    const geojson = await parseGeoJSONFile(file);
+    actions.setDrawData(geojson);
+    actions.handleGeometryChange();
+    actions.onProjectLoaded?.('Load server export');
+    actions.fitMapToGeoJSON(geojson);
+    saveProjectToLocalStorage(geojson);
+    console.log(`Successfully loaded ${geojson.features.length} feature(s) from server export.`);
 }

@@ -38,7 +38,13 @@ import {
     GOOGLE_SATELLITE_STYLE
 } from "./map/styles/MapStyle";
 import {registerMapIcons} from "./utils/IconGenerator";
-import {setupFileImportExport, saveProjectToLocalStorage, loadSavedProject, clearSavedProject} from "./utils/FileExportManager";
+import {
+    setupFileImportExport,
+    saveProjectToLocalStorage,
+    loadSavedProject,
+    clearSavedProject,
+    loadExportFromServer
+} from "./utils/FileExportManager";
 import {setupKeybindings} from "./utils/Keybindings";
 import {PanelManager} from "./ui/PanelManager";
 import {processGeometryFeatures} from "./utils/GeometryProcessor";
@@ -1393,6 +1399,20 @@ class RoadEditor {
         };
 
         return geojson.features.some((f) => coordsInGeometry(f.geometry));
+    }
+
+    public async loadServerExport(relativePath: string): Promise<void> {
+        await loadExportFromServer(
+            {
+                deactivateMeasureTool: () => this.measureTool.deactivate(),
+                getDrawData: () => this.draw.getAll() as GeoJSON.FeatureCollection,
+                setDrawData: (geojson) => this.draw.set(geojson),
+                handleGeometryChange: () => this.handleGeometryChange(),
+                fitMapToGeoJSON: (geojson) => this.fitMapToGeoJSON(geojson, true),
+                onProjectLoaded: (label) => this.recordHistory(label ?? 'Load server export'),
+            },
+            relativePath
+        );
     }
 }
 
