@@ -1,5 +1,7 @@
 import { downloadGeoJSON, parseGeoJSONFile } from './FileHandler';
 
+const EXPORT_ENDPOINT = '/api/exports';
+const SESSION_ID_KEY = 'road_editor_client_session_id';
 const AUTOSAVE_KEY = 'road_editor_autosave';
 
 export interface FileExportActions {
@@ -85,6 +87,7 @@ export function setupFileImportExport(actions: FileExportActions): void {
 
         const timestamp = new Date().toISOString().slice(0, 10);
         downloadGeoJSON(geojson, `road-layout-${timestamp}.geojson`);
+        recordExportCopy(geojson);
     });
 
     // Import
@@ -154,4 +157,37 @@ async function loadExampleProject(actions: FileExportActions, fileName: string):
 function closeSettings() {
     var settingsPanel = document.getElementById('settings-panel');
     if (settingsPanel) settingsPanel.style.display = 'none';
+}
+
+function getClientSessionId(): string {
+    try {
+        let id = localStorage.getItem(SESSION_ID_KEY);
+        if (!id) {
+            id = crypto.randomUUID();
+            localStorage.setItem(SESSION_ID_KEY, id);
+        }
+        return id;
+    } catch {
+        return '';
+    }
+}
+
+function recordExportCopy(geojson: GeoJSON.FeatureCollection): void {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+
+    fetch(EXPORT_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            geojson,
+            clientSessionId: getClientSessionId() || undefined,
+        }),
+        signal: controller.signal,
+        keepalive: true,
+    })
+        .catch(() => {
+            //Nothing, so it doesn't block the user if the export fails
+        })
+        .finally(() => clearTimeout(timer));
 }
