@@ -6,8 +6,11 @@ export const POINT_SVG_PATHS: Partial<Record<PointInfrastructureType, string>> =
     arrow_forward: '../resources/single_points/road_marking_forward.svg',
     arrow_right: '../resources/single_points/road_marking_right.svg',
     bicycle_logo: '../resources/single_points/bicycle_logo_svgrepo.svg',
+    speed_bump_marking: '../resources/single_points/speed_bump_marking.svg',
 
     traffic_light: '../resources/single_points/traffic_light_wikimedia.svg',
+    yield_sign: '../resources/single_points/yield_sign.svg',
+    no_entry_sign: '../resources/single_points/no_entry_sign.svg',
 
     tree: '../resources/single_points/tree.svg',
     planter: '../resources/single_points/planter.svg',
@@ -25,8 +28,11 @@ const POINT_ICON_NAMES: Partial<Record<PointInfrastructureType, string>> = {
     arrow_forward: 'arrow-forward-icon',
     arrow_right: 'arrow-right-icon',
     bicycle_logo: 'bicycle-logo-icon',
+    speed_bump_marking: 'speed-bump-marking-icon',
 
     traffic_light: 'traffic-light-icon',
+    yield_sign: 'yield-sign-icon',
+    no_entry_sign: 'no-entry-sign-icon',
 
     tree: 'tree-icon',
     planter: 'planter-icon',

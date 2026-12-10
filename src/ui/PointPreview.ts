@@ -6,6 +6,7 @@ const NEEDS_BACKGROUND_TYPES = new Set<PointInfrastructureType>([
     'arrow_forward',
     'arrow_right',
     'bicycle_logo',
+    'speed_bump_marking',
 ]);
 
 function createBusLabelCanvas(): HTMLCanvasElement {

@@ -16,9 +16,12 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         ['==', ['get', 'infrastructureType'], 'arrow_forward'], 200,
         ['==', ['get', 'infrastructureType'], 'arrow_right'], 240,
         ['==', ['get', 'infrastructureType'], 'bicycle_logo'], 800,
+        ['==', ['get', 'infrastructureType'], 'no_entry_sign'], 800,
+        ['==', ['get', 'infrastructureType'], 'speed_bump_marking'], 300,
 
         ['==', ['get', 'infrastructureType'], 'planter'], 160,
 
+        ['==', ['get', 'infrastructureType'], 'yield_sign'], 200,
         ['==', ['get', 'infrastructureType'], 'bus_shelter'], 200,
         ['==', ['get', 'infrastructureType'], 'bicycle_racks'], 184,
         ['==', ['get', 'infrastructureType'], 'underground_bin'], 100,
@@ -35,8 +38,12 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         ['==', ['get', 'infrastructureType'], 'arrow_forward'], 0.005,
         ['==', ['get', 'infrastructureType'], 'arrow_right'], 0.005,
         ['==', ['get', 'infrastructureType'], 'bicycle_logo'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'speed_bump_marking'], 0.005,
 
         ['==', ['get', 'infrastructureType'], 'planter'], 0.005,
+
+        ['==', ['get', 'infrastructureType'], 'yield_sign'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'no_entry_sign'], 0.005,
 
         ['==', ['get', 'infrastructureType'], 'bus_shelter'], 0.005,
         ['==', ['get', 'infrastructureType'], 'bicycle_racks'], 0.005,
@@ -109,8 +116,11 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
                 ['==', ['get', 'infrastructureType'], 'arrow_right'], 'arrow-right-icon',
                 ['==', ['get', 'infrastructureType'], 'bus_label'], '',
                 ['==', ['get', 'infrastructureType'], 'bicycle_logo'], 'bicycle-logo-icon',
+                ['==', ['get', 'infrastructureType'], 'speed_bump_marking'], 'speed-bump-marking-icon',
 
                 ['==', ['get', 'infrastructureType'], 'traffic_light'], 'traffic-light-icon',
+                ['==', ['get', 'infrastructureType'], 'yield_sign'], 'yield-sign-icon',
+                ['==', ['get', 'infrastructureType'], 'no_entry_sign'], 'no-entry-sign-icon',
 
                 ['==', ['get', 'infrastructureType'], 'tree'], 'tree-icon',
                 ['==', ['get', 'infrastructureType'], 'planter'], 'planter-icon',
