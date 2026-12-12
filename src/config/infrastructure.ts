@@ -118,7 +118,7 @@ export const POLYGON_INFRASTRUCTURE_SPECS: Record<PolygonInfrastructureType, Pol
 };
 
 // SINGLE POINT INFRASTRUCTURE
-export type PointInfrastructureType = 'arrow_left' | 'arrow_forward' | 'arrow_right' | 'bus_label' | 'bicycle_logo' | 'speed_bump_marking'
+export type PointInfrastructureType = 'arrow_left' | 'arrow_forward' | 'arrow_right' | 'bus_label' | 'bicycle_logo' | 'speed_bump_marking' | 'pedestrian_marking'
     | 'traffic_light' | 'yield_sign' | 'no_entry_sign' | 'stop_sign'
     | 'tree' | 'planter'
     | 'bus_shelter' | 'bicycle_racks' | 'underground_bin'
@@ -137,6 +137,7 @@ export const POINT_INFRASTRUCTURE_SPECS: Record<PointInfrastructureType, PointIn
     bus_label: { color: '#ffffff', widthMeters: 2.5, rotation: 0 },
     bicycle_logo: { color: '#ffffff', widthMeters: 1.0, rotation: 0 },
     speed_bump_marking: { color: '#ffffff', widthMeters: 3.0, rotation: 0 },
+    pedestrian_marking: { color: '#ffffff', widthMeters: 1.0, rotation: 0 },
 
     traffic_light: { color: '#000000', widthMeters: 2.0, rotation: 0 },
     yield_sign: { color: '#000000', widthMeters: 1.0, rotation: 0 },
@@ -161,6 +162,7 @@ export const SINGLE_POINT_TYPES: PointInfrastructureType[] = [
     'bus_label',
     'bicycle_logo',
     'speed_bump_marking',
+    'pedestrian_marking',
 
     'traffic_light',
     'yield_sign',
@@ -200,6 +202,7 @@ export const POINT_TYPE_THEMES: Record<PointInfrastructureType, PointTheme> = {
     bus_label: 'markings',
     bicycle_logo: 'markings',
     speed_bump_marking: 'markings',
+    pedestrian_marking: 'markings',
 
     traffic_light: 'signals',
     yield_sign: 'signals',

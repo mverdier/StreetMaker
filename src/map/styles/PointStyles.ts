@@ -18,6 +18,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         ['==', ['get', 'infrastructureType'], 'bicycle_logo'], 800,
         ['==', ['get', 'infrastructureType'], 'no_entry_sign'], 800,
         ['==', ['get', 'infrastructureType'], 'speed_bump_marking'], 300,
+        ['==', ['get', 'infrastructureType'], 'pedestrian_marking'], 800,
 
         ['==', ['get', 'infrastructureType'], 'planter'], 160,
 
@@ -40,6 +41,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         ['==', ['get', 'infrastructureType'], 'arrow_right'], 0.005,
         ['==', ['get', 'infrastructureType'], 'bicycle_logo'], 0.005,
         ['==', ['get', 'infrastructureType'], 'speed_bump_marking'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'pedestrian_marking'], 0.005,
 
         ['==', ['get', 'infrastructureType'], 'planter'], 0.005,
 
@@ -119,6 +121,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
                 ['==', ['get', 'infrastructureType'], 'bus_label'], '',
                 ['==', ['get', 'infrastructureType'], 'bicycle_logo'], 'bicycle-logo-icon',
                 ['==', ['get', 'infrastructureType'], 'speed_bump_marking'], 'speed-bump-marking-icon',
+                ['==', ['get', 'infrastructureType'], 'pedestrian_marking'], 'pedestrian-marking-icon',
 
                 ['==', ['get', 'infrastructureType'], 'traffic_light'], 'traffic-light-icon',
                 ['==', ['get', 'infrastructureType'], 'yield_sign'], 'yield-sign-icon',
