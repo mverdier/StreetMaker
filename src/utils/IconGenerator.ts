@@ -11,6 +11,7 @@ export const POINT_SVG_PATHS: Partial<Record<PointInfrastructureType, string>> =
     traffic_light: '../resources/single_points/traffic_light_wikimedia.svg',
     yield_sign: '../resources/single_points/yield_sign.svg',
     no_entry_sign: '../resources/single_points/no_entry_sign.svg',
+    stop_sign: '../resources/single_points/stop_sign.svg',
 
     tree: '../resources/single_points/tree.svg',
     planter: '../resources/single_points/planter.svg',
@@ -33,6 +34,7 @@ const POINT_ICON_NAMES: Partial<Record<PointInfrastructureType, string>> = {
     traffic_light: 'traffic-light-icon',
     yield_sign: 'yield-sign-icon',
     no_entry_sign: 'no-entry-sign-icon',
+    stop_sign: 'stop-sign-icon',
 
     tree: 'tree-icon',
     planter: 'planter-icon',

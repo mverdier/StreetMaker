@@ -22,6 +22,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         ['==', ['get', 'infrastructureType'], 'planter'], 160,
 
         ['==', ['get', 'infrastructureType'], 'yield_sign'], 200,
+        ['==', ['get', 'infrastructureType'], 'stop_sign'], 200,
         ['==', ['get', 'infrastructureType'], 'bus_shelter'], 200,
         ['==', ['get', 'infrastructureType'], 'bicycle_racks'], 184,
         ['==', ['get', 'infrastructureType'], 'underground_bin'], 100,
@@ -44,6 +45,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
 
         ['==', ['get', 'infrastructureType'], 'yield_sign'], 0.005,
         ['==', ['get', 'infrastructureType'], 'no_entry_sign'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'stop_sign'], 0.005,
 
         ['==', ['get', 'infrastructureType'], 'bus_shelter'], 0.005,
         ['==', ['get', 'infrastructureType'], 'bicycle_racks'], 0.005,
@@ -121,6 +123,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
                 ['==', ['get', 'infrastructureType'], 'traffic_light'], 'traffic-light-icon',
                 ['==', ['get', 'infrastructureType'], 'yield_sign'], 'yield-sign-icon',
                 ['==', ['get', 'infrastructureType'], 'no_entry_sign'], 'no-entry-sign-icon',
+                ['==', ['get', 'infrastructureType'], 'stop_sign'], 'stop-sign-icon',
 
                 ['==', ['get', 'infrastructureType'], 'tree'], 'tree-icon',
                 ['==', ['get', 'infrastructureType'], 'planter'], 'planter-icon',
