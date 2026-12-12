@@ -88,7 +88,7 @@ export class LineCreationPanel {
 
     private updateDoubleVisibility(type: LineInfrastructureType): void {
         if (this.doubleContainer) {
-            this.doubleContainer.style.display = MARKING_TYPES.includes(type) ? 'none' : '';
+            this.doubleContainer.style.display = MARKING_TYPES.includes(type) || type == 'sidewalk' ? 'none' : '';
         }
     }
 

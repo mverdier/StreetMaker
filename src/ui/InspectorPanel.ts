@@ -70,7 +70,7 @@ export class InspectorPanel {
             if (this.widthContainer) this.widthContainer.style.display = '';
             if (this.rotationContainer) this.rotationContainer.style.display = 'none';
             if (this.doubleContainer) {
-                this.doubleContainer.style.display = MARKING_TYPES.includes(lineType as LineInfrastructureType) ? 'none' : '';
+                this.doubleContainer.style.display = MARKING_TYPES.includes(lineType as LineInfrastructureType) || lineType == 'sidewalk' ? 'none' : '';
             }
             if (this.colorContainer) this.colorContainer.style.display = '';
             if (this.smoothContainer) this.smoothContainer.style.display = '';

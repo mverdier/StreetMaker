@@ -3,6 +3,7 @@ export type LineInfrastructureType =
     | 'bicycle_path'
     | 'roadway'
     | 'tram_tracks'
+    | 'sidewalk'
     | 'pedestrian_crossing'
     | 'square_markings'
     | 'continuous_line'
@@ -13,6 +14,7 @@ export const LANE_TYPES: LineInfrastructureType[] = [
     'bicycle_path',
     'roadway',
     'tram_tracks',
+    'sidewalk',
 ];
 
 export const MARKING_TYPES: LineInfrastructureType[] = [
@@ -49,6 +51,14 @@ export const LINE_INFRASTRUCTURE_SPECS: Record<LineInfrastructureType, LineInfra
         isDouble: false,
         smooth: true,
     },
+    sidewalk: {
+        color: '#A39887',
+        widthMeters: 1.5,
+        isDouble: false,
+        smooth: true,
+    },
+
+
     pedestrian_crossing: {
         color: '#ffffff',
         widthMeters: 6,
