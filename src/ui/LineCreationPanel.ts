@@ -1,5 +1,6 @@
 import {type LineInfrastructureType, MARKING_TYPES, LINE_INFRASTRUCTURE_SPECS, HEX_COLOR_REGEX } from '../config/infrastructure';
 import type {LineTypeOverride} from "../config/UserDefaults";
+import { findOrCreateWidthInput, type WidthInput } from './WidthInput';
 
 export interface LineCreationPanelOptions {
     title?: string;
@@ -13,7 +14,7 @@ export interface LineCreationPanelOptions {
 export class LineCreationPanel {
     private panelEl: HTMLElement | null;
     private inputType: HTMLSelectElement | null;
-    private inputWidth: HTMLInputElement | null;
+    private widthInput: WidthInput | null;
     private inputColorPicker: HTMLInputElement | null;
     private inputColorHex: HTMLInputElement | null;
     private inputDoubleTrack: HTMLInputElement | null;
@@ -56,7 +57,8 @@ export class LineCreationPanel {
 
         this.panelEl = document.getElementById('line-creation-panel');
         this.inputType = document.getElementById('panel-type') as HTMLSelectElement;
-        this.inputWidth = document.getElementById('panel-width') as HTMLInputElement;
+        const inputWidthElement = document.getElementById('panel-width') as HTMLInputElement | null;
+        this.widthInput = inputWidthElement ? findOrCreateWidthInput(inputWidthElement) : null;
         this.inputColorPicker = document.getElementById('panel-color-picker') as HTMLInputElement;
         this.inputColorHex = document.getElementById('panel-color-hex') as HTMLInputElement;
         this.inputDoubleTrack = document.getElementById('panel-double') as HTMLInputElement;
@@ -103,7 +105,7 @@ export class LineCreationPanel {
                 smooth: spec.smooth,
             };
 
-        if (this.inputWidth) this.inputWidth.value = defaults.widthMeters.toString();
+        this.widthInput?.setWidthMeters(defaults.widthMeters);
         if (this.inputColorHex) this.inputColorHex.value = defaults.color;
         if (this.inputColorPicker) this.inputColorPicker.value = defaults.color;
         if (this.inputDoubleTrack) this.inputDoubleTrack.checked = defaults.isDouble;
@@ -114,7 +116,7 @@ export class LineCreationPanel {
     private populateLastConfig(): void {
         this.populateSelectOptions();
         if (this.inputType) this.inputType.value = this.lastConfig.infrastructureType;
-        if (this.inputWidth) this.inputWidth.value = this.lastConfig.widthMeters.toString();
+        this.widthInput?.setWidthMeters(this.lastConfig.widthMeters);
         if (this.inputColorHex) this.inputColorHex.value = this.lastConfig.color;
         if (this.inputColorPicker) this.inputColorPicker.value = this.lastConfig.color;
         if (this.inputDoubleTrack) this.inputDoubleTrack.checked = this.lastConfig.isDouble;
@@ -151,14 +153,13 @@ export class LineCreationPanel {
 
         this.inputDoubleTrack?.addEventListener('change', () => {
             if (this.panelEl?.dataset.activeTrigger === this.triggerButtonId) {
-                if (this.inputWidth && this.inputDoubleTrack) {
-                    const width = parseFloat(this.inputWidth?.value);
-                    if (!isNaN(width)) {
-                        if (this.inputDoubleTrack?.checked) {
-                            this.inputWidth.value = (width * 2).toString();
-                        } else {
-                            this.inputWidth.value = (width / 2).toString();
-                        }
+                if (this.widthInput && this.inputDoubleTrack) {
+                    const widthMetersBeforeToggle = this.widthInput.readWidthMeters();
+                    if (widthMetersBeforeToggle !== null) {
+                        const widthMetersAfterToggle = this.inputDoubleTrack.checked
+                            ? widthMetersBeforeToggle * 2
+                            : widthMetersBeforeToggle / 2;
+                        this.widthInput.setWidthMeters(widthMetersAfterToggle);
                     }
                 }
             }
@@ -190,7 +191,7 @@ export class LineCreationPanel {
         btnConfirm?.addEventListener('click', () => {
             if (this.panelEl?.dataset.activeTrigger === this.triggerButtonId) {
                 const type = (this.inputType?.value as LineInfrastructureType) || this.allowedTypes[0];
-                const width = parseFloat(this.inputWidth?.value || '') || LINE_INFRASTRUCTURE_SPECS[type].widthMeters;
+                const width = this.widthInput?.readWidthMeters() || LINE_INFRASTRUCTURE_SPECS[type].widthMeters;
                 const color = this.inputColorHex?.value || LINE_INFRASTRUCTURE_SPECS[type].color;
                 const isDouble = MARKING_TYPES.includes(type) ? false : (this.inputDoubleTrack ? this.inputDoubleTrack.checked : false);
                 const smooth = this.inputSmooth ? this.inputSmooth.checked : LINE_INFRASTRUCTURE_SPECS[type].smooth;
@@ -225,7 +226,7 @@ export class LineCreationPanel {
         if (!this.panelEl || this.panelEl.dataset.activeTrigger !== this.triggerButtonId) return;
 
         const type = (this.inputType?.value as LineInfrastructureType) || this.allowedTypes[0];
-        const width = parseFloat(this.inputWidth?.value || '') || LINE_INFRASTRUCTURE_SPECS[type].widthMeters;
+        const width = this.widthInput?.readWidthMeters() || LINE_INFRASTRUCTURE_SPECS[type].widthMeters;
         const color = this.inputColorHex?.value || LINE_INFRASTRUCTURE_SPECS[type].color;
         const isDouble = MARKING_TYPES.includes(type) ? false : (this.inputDoubleTrack ? this.inputDoubleTrack.checked : false);
         const smooth = this.inputSmooth ? this.inputSmooth.checked : LINE_INFRASTRUCTURE_SPECS[type].smooth;

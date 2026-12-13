@@ -1,4 +1,5 @@
 import { LINE_INFRASTRUCTURE_SPECS } from '../config/infrastructure';
+import { formatImperialDistance, formatMetricDistance, type UnitSystem } from './UnitConversion';
 
 /**
  * Computes exact ground resolution in meters per CSS pixel at a given zoom & latitude.
@@ -85,13 +86,10 @@ export function calculateHaversineDistance(
 }
 
 /**
- * Formats meters into human-readable distance (e.g. "45.2 m" or "1.24 km").
+ * Formats meters into human-readable distance (e.g. "45.2 m" or "1.24 km", or "148' 3\"" or "1.24 mi" in imperial).
  */
-export function formatDistance(meters: number): string {
-    if (meters >= 1000) {
-        return `${(meters / 1000).toFixed(2)} km`;
-    }
-    return `${meters.toFixed(1)} m`;
+export function formatDistance(meters: number, unitSystem: UnitSystem = 'metric'): string {
+    return unitSystem === 'imperial' ? formatImperialDistance(meters) : formatMetricDistance(meters);
 }
 
 /**

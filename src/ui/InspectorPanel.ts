@@ -4,6 +4,7 @@ import {
     type PolygonInfrastructureType,
 } from '../config/infrastructure';
 import { LINE_INFRASTRUCTURE_SPECS, POLYGON_INFRASTRUCTURE_SPECS, HEX_COLOR_REGEX } from '../config/infrastructure';
+import { findOrCreateWidthInput, type WidthInput } from './WidthInput';
 
 export interface InspectorPanelCallbacks {
     onUpdateProperty: (key: string, value: any) => void;
@@ -17,6 +18,7 @@ export class InspectorPanel {
     private labelId: HTMLElement | null;
     private inputType: HTMLSelectElement | null;
     private inputWidth: HTMLInputElement | null;
+    private widthInput: WidthInput | null;
     private inputColorPicker: HTMLInputElement | null;
     private inputColorHex: HTMLInputElement | null;
     private inputDouble: HTMLInputElement | null;
@@ -35,6 +37,7 @@ export class InspectorPanel {
         this.labelId = document.getElementById('inspector-feature-id');
         this.inputType = document.getElementById('inspector-type') as HTMLSelectElement;
         this.inputWidth = document.getElementById('inspector-width') as HTMLInputElement;
+        this.widthInput = this.inputWidth ? findOrCreateWidthInput(this.inputWidth) : null;
         this.inputColorPicker = document.getElementById('inspector-color-picker') as HTMLInputElement;
         this.inputColorHex = document.getElementById('inspector-color-hex') as HTMLInputElement;
         this.inputDouble = document.getElementById('inspector-double') as HTMLInputElement;
@@ -146,13 +149,13 @@ export class InspectorPanel {
             if (this.inputRotation) this.inputRotation.value = rotation.toString();
             if (this.rotationValueEl) this.rotationValueEl.textContent = rotation.toString();
             const width = props.widthMeters || 1.5;
-            if (this.inputWidth) this.inputWidth.value = width.toString();
+            this.widthInput?.setWidthMeters(width);
         }
 
         if (isLine) {
             const width = props.widthMeters || LINE_INFRASTRUCTURE_SPECS[type as LineInfrastructureType]?.widthMeters || LINE_INFRASTRUCTURE_SPECS.bicycle_path.widthMeters;
             const isDouble = props.isDouble || false;
-            if (this.inputWidth) this.inputWidth.value = width.toString();
+            this.widthInput?.setWidthMeters(width);
             if (this.inputDouble) this.inputDouble.checked = isDouble;
         }
 
@@ -226,7 +229,7 @@ export class InspectorPanel {
             } else if (isLine) {
                 const spec = LINE_INFRASTRUCTURE_SPECS[newType as LineInfrastructureType];
                 if (spec) {
-                    if (this.inputWidth) this.inputWidth.value = spec.widthMeters.toString();
+                    this.widthInput?.setWidthMeters(spec.widthMeters);
                     if (this.inputColorHex) this.inputColorHex.value = spec.color;
                     if (this.inputColorPicker) this.inputColorPicker.value = spec.color;
                     if (this.inputDouble) this.inputDouble.checked = spec.isDouble;
@@ -250,12 +253,12 @@ export class InspectorPanel {
 
         this.inputWidth?.addEventListener('input', () => {
             if (!this.inputWidth || this.currentGeometryType === 'Polygon') return;
-            const rawValue = this.inputWidth.value.replace(',', '.').trim();
+            const rawValue = this.inputWidth.value.trim();
             if (rawValue === '' || rawValue.endsWith('.')) return;
 
-            const width = parseFloat(rawValue);
-            if (!isNaN(width) && isFinite(width) && width > 0) {
-                callbacks.onUpdateProperty('widthMeters', width);
+            const widthMeters = this.widthInput?.readWidthMeters();
+            if (widthMeters) {
+                callbacks.onUpdateProperty('widthMeters', widthMeters);
             }
         });
 
@@ -280,15 +283,14 @@ export class InspectorPanel {
 
         this.inputDouble?.addEventListener('input', () => {
             if (this.currentGeometryType === 'Polygon') return;
-            if (this.inputWidth && this.inputDouble) {
-                const width = parseFloat(this.inputWidth.value);
-                if (!isNaN(width)) {
-                    if (this.inputDouble.checked) {
-                        this.inputWidth.value = (width * 2).toString();
-                    } else {
-                        this.inputWidth.value = (width / 2).toString();
-                    }
-                    callbacks.onUpdateProperty('widthMeters', parseFloat(this.inputWidth.value));
+            if (this.widthInput && this.inputDouble) {
+                const widthMetersBeforeToggle = this.widthInput.readWidthMeters();
+                if (widthMetersBeforeToggle !== null) {
+                    const widthMetersAfterToggle = this.inputDouble.checked
+                        ? widthMetersBeforeToggle * 2
+                        : widthMetersBeforeToggle / 2;
+                    this.widthInput.setWidthMeters(widthMetersAfterToggle);
+                    callbacks.onUpdateProperty('widthMeters', widthMetersAfterToggle);
                 }
             }
 
