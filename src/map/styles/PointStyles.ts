@@ -36,17 +36,17 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
 
     const minScaleZoom10Expr: any = [
         'case',
-        ['==', ['get', 'infrastructureType'], 'arrow_left'], 0.005,
-        ['==', ['get', 'infrastructureType'], 'arrow_forward'], 0.005,
-        ['==', ['get', 'infrastructureType'], 'arrow_right'], 0.005,
-        ['==', ['get', 'infrastructureType'], 'bicycle_logo'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'arrow_left'], 0.0002,
+        ['==', ['get', 'infrastructureType'], 'arrow_forward'], 0.0002,
+        ['==', ['get', 'infrastructureType'], 'arrow_right'], 0.0002,
+        ['==', ['get', 'infrastructureType'], 'bicycle_logo'], 0.0002,
         ['==', ['get', 'infrastructureType'], 'speed_bump_marking'], 0.005,
-        ['==', ['get', 'infrastructureType'], 'pedestrian_marking'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'pedestrian_marking'], 0.0002,
 
         ['==', ['get', 'infrastructureType'], 'planter'], 0.005,
 
         ['==', ['get', 'infrastructureType'], 'yield_sign'], 0.005,
-        ['==', ['get', 'infrastructureType'], 'no_entry_sign'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'no_entry_sign'], 0.001,
         ['==', ['get', 'infrastructureType'], 'stop_sign'], 0.005,
 
         ['==', ['get', 'infrastructureType'], 'bus_shelter'], 0.005,

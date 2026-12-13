@@ -12,7 +12,7 @@ export const GOOGLE_BASE_SOURCES: Record<string, RasterSourceSpecification> = {
     },
     'google-hybrid': {
         type: 'raster',
-        tiles: ['https://mt0.google.com/vt/lyrs=y&x={x}&y={y}&z={z}'],
+        tiles: ['https://mt0.google.com/vt/lyrs=y&apistyle=s.t%3A2%7Cs.e%3Al%7Cp.v%3Aoff%2Cs.t%3A1%7Cs.e%3Al%7Cp.v%3Aon&x={x}&y={y}&z={z}'],
         tileSize: 256,
         attribution: '&copy; Google Maps',
     },
