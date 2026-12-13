@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98 37" width="200" height="75">
+    <defs>
+        <filter id="bench-shadow" x="-15%" y="-25%" width="130%" height="150%">
+            <feDropShadow dx="1.5" dy="2.5" stdDeviation="1.5" flood-color="#000000" flood-opacity="0.28" />
+        </filter>
+
+        <linearGradient id="wood-plank" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#c48a54" />
+            <stop offset="50%" stop-color="#a86f3e" />
+            <stop offset="100%" stop-color="#8b572c" />
+        </linearGradient>
+
+        <linearGradient id="wood-backrest" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#9e6535" />
+            <stop offset="100%" stop-color="#784821" />
+        </linearGradient>
+
+        <linearGradient id="bench-metal" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4e565e" />
+            <stop offset="50%" stop-color="#363c42" />
+            <stop offset="100%" stop-color="#25292e" />
+        </linearGradient>
+    </defs>
+
+    <g id="wooden-bench" filter="url(#bench-shadow)">
+        <rect x="13.2" y="4.5" width="3.6" height="25" rx="0.8" fill="url(#bench-metal)" />
+        <rect x="79.2" y="4.5" width="3.6" height="25" rx="0.8" fill="url(#bench-metal)" />
+
+        <g id="backrest-plank">
+            <rect x="3" y="3" width="90" height="2.0" rx="0.7" ry="0.7" fill="url(#wood-backrest)" stroke="#5c3516" stroke-width="0.6" />
+            <line x1="4" y1="3.6" x2="92" y2="3.6" stroke="#d9a370" stroke-width="0.45" stroke-linecap="round" opacity="0.6" />
+        </g>
+
+        <g id="seat-plank-1">
+            <rect x="3" y="8.6" width="90" height="5.97" rx="0.95" ry="0.95" fill="url(#wood-plank)" stroke="#5c3516" stroke-width="0.7" />
+            <line x1="4.5" y1="9.75" x2="91.5" y2="9.75" stroke="#dfb082" stroke-width="0.5" opacity="0.55" />
+
+            <g fill="#464e56" stroke="#c2cbd2" stroke-width="0.25">
+                <circle cx="15" cy="11.58" r="0.85" />
+                <circle cx="81" cy="11.58" r="0.85" />
+            </g>
+        </g>
+
+        <g id="seat-plank-2">
+            <rect x="3" y="16.32" width="90" height="5.97" rx="0.95" ry="0.95" fill="url(#wood-plank)" stroke="#5c3516" stroke-width="0.7" />
+            <line x1="4.5" y1="17.47" x2="91.5" y2="17.47" stroke="#dfb082" stroke-width="0.5" opacity="0.55" />
+
+            <g fill="#464e56" stroke="#c2cbd2" stroke-width="0.25">
+                <circle cx="15" cy="19.3" r="0.85" />
+                <circle cx="81" cy="19.3" r="0.85" />
+            </g>
+        </g>
+
+        <g id="seat-plank-3">
+            <rect x="3" y="24.03" width="90" height="5.97" rx="0.95" ry="0.95" fill="url(#wood-plank)" stroke="#5c3516" stroke-width="0.7" />
+            <line x1="4.5" y1="25.18" x2="91.5" y2="25.18" stroke="#dfb082" stroke-width="0.5" opacity="0.55" />
+
+            <g fill="#464e56" stroke="#c2cbd2" stroke-width="0.25">
+                <circle cx="15" cy="27.02" r="0.85" />
+                <circle cx="81" cy="27.02" r="0.85" />
+            </g>
+        </g>
+    </g>
+</svg>

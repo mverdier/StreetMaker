@@ -131,7 +131,7 @@ export const POLYGON_INFRASTRUCTURE_SPECS: Record<PolygonInfrastructureType, Pol
 export type PointInfrastructureType = 'arrow_left' | 'arrow_forward' | 'arrow_right' | 'bus_label' | 'bicycle_logo' | 'speed_bump_marking' | 'pedestrian_marking'
     | 'traffic_light' | 'yield_sign' | 'no_entry_sign' | 'stop_sign'
     | 'tree' | 'planter'
-    | 'bus_shelter' | 'bicycle_racks' | 'underground_bin'
+    | 'bus_shelter' | 'bicycle_racks' | 'underground_bin' | 'bench'
     | 'bus' | 'car';
 
 export interface PointInfrastructureConfig {
@@ -160,6 +160,7 @@ export const POINT_INFRASTRUCTURE_SPECS: Record<PointInfrastructureType, PointIn
     bus_shelter: { color: '#000000', widthMeters: 4.0, rotation: 0 },
     bicycle_racks: { color: '#000000', widthMeters: 1.5, rotation: 0 },
     underground_bin: { color: '#000000', widthMeters: 1.7, rotation: 0 },
+    bench: { color: '#000000', widthMeters: 1.5, rotation: 0 },
 
     bus: { color: '#000000', widthMeters: 12.0, rotation: 0 },
     car: { color: '#000000', widthMeters: 2.1, rotation: 0 },
@@ -185,6 +186,7 @@ export const SINGLE_POINT_TYPES: PointInfrastructureType[] = [
     'bus_shelter',
     'bicycle_racks',
     'underground_bin',
+    'bench',
 
     'bus',
     'car',
@@ -225,6 +227,7 @@ export const POINT_TYPE_THEMES: Record<PointInfrastructureType, PointTheme> = {
     bus_shelter: 'street_furniture',
     bicycle_racks: 'street_furniture',
     underground_bin: 'street_furniture',
+    bench: 'street_furniture',
 
     bus: 'vehicles',
     car: 'vehicles',

@@ -27,6 +27,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         ['==', ['get', 'infrastructureType'], 'bus_shelter'], 200,
         ['==', ['get', 'infrastructureType'], 'bicycle_racks'], 184,
         ['==', ['get', 'infrastructureType'], 'underground_bin'], 100,
+        ['==', ['get', 'infrastructureType'], 'bench'], 200,
 
         ['==', ['get', 'infrastructureType'], 'bus'], 280,
 
@@ -52,6 +53,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
         ['==', ['get', 'infrastructureType'], 'bus_shelter'], 0.005,
         ['==', ['get', 'infrastructureType'], 'bicycle_racks'], 0.005,
         ['==', ['get', 'infrastructureType'], 'underground_bin'], 0.005,
+        ['==', ['get', 'infrastructureType'], 'bench'], 0.005,
 
         ['==', ['get', 'infrastructureType'], 'bus'], 0.005,
 
@@ -134,6 +136,7 @@ export function getNativePointLayerSpec(pxPerMeterZoom20: number): AddLayerObjec
                 ['==', ['get', 'infrastructureType'], 'bus_shelter'], 'bus-shelter-icon',
                 ['==', ['get', 'infrastructureType'], 'bicycle_racks'], 'bicycle-racks-icon',
                 ['==', ['get', 'infrastructureType'], 'underground_bin'], 'underground-bin-icon',
+                ['==', ['get', 'infrastructureType'], 'bench'], 'bench-icon',
 
                 ['==', ['get', 'infrastructureType'], 'bus'], 'bus-icon',
                 ['==', ['get', 'infrastructureType'], 'car'], 'car-icon',

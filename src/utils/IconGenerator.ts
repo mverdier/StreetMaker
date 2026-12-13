@@ -20,6 +20,7 @@ export const POINT_SVG_PATHS: Partial<Record<PointInfrastructureType, string>> =
     bus_shelter: '../resources/single_points/bus_shelter.svg',
     bicycle_racks: '../resources/single_points/bicycle_racks.svg',
     underground_bin: '../resources/single_points/underground_bin.svg',
+    bench: '../resources/single_points/bench.svg',
 
     bus: '../resources/single_points/bus.svg',
     car: '../resources/single_points/car_top_svgrepo.svg',
@@ -44,6 +45,7 @@ const POINT_ICON_NAMES: Partial<Record<PointInfrastructureType, string>> = {
     bus_shelter: 'bus-shelter-icon',
     bicycle_racks: 'bicycle-racks-icon',
     underground_bin: 'underground-bin-icon',
+    bench: 'bench-icon',
 
     bus: 'bus-icon',
     car: 'car-icon',
