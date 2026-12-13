@@ -100,7 +100,7 @@ export class InspectorPanel {
                 Object.keys(POLYGON_INFRASTRUCTURE_SPECS).forEach((key) => {
                     const opt = document.createElement('option');
                     opt.value = key;
-                    opt.textContent = key.charAt(0).toUpperCase() + key.slice(1).replace('_', ' ');
+                    opt.textContent = this.formatEnumLabel(key);
                     this.inputType?.appendChild(opt);
                 });
             } else if (isLine) {
@@ -108,14 +108,14 @@ export class InspectorPanel {
                 allowedLineTypes.forEach((key) => {
                     const opt = document.createElement('option');
                     opt.value = key;
-                    opt.textContent = key.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                    opt.textContent = this.formatEnumLabel(key);
                     this.inputType?.appendChild(opt);
                 });
-            } else { //Point
+            } else { // Point
                 Object.keys(POINT_INFRASTRUCTURE_SPECS).forEach((key) => {
                     const opt = document.createElement('option');
                     opt.value = key;
-                    opt.textContent = key.charAt(0).toUpperCase() + key.slice(1).replace('_', ' ');
+                    opt.textContent = this.formatEnumLabel(key);
                     this.inputType?.appendChild(opt);
                 });
             }
@@ -297,5 +297,13 @@ export class InspectorPanel {
 
         btnDelete?.addEventListener('click', () => callbacks.onDelete());
         btnClose?.addEventListener('click', () => callbacks.onClose());
+    }
+
+    private formatEnumLabel(key: string): string {
+        return key
+            .split('_')
+            .filter(Boolean)
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(' ');
     }
 }
