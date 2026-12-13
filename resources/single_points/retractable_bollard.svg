@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2.5 2.5 28 28" width="80" height="80">
+    <defs>
+        <linearGradient id="baseplate-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#9aa4ad" />
+            <stop offset="50%" stop-color="#758089" />
+            <stop offset="100%" stop-color="#555e66" />
+        </linearGradient>
+
+        <radialGradient id="bollard-top" cx="45%" cy="45%" r="60%">
+            <stop offset="0%" stop-color="#7c868f" />
+            <stop offset="70%" stop-color="#4e565e" />
+            <stop offset="100%" stop-color="#353b41" />
+        </radialGradient>
+    </defs>
+
+    <g id="retractable-bollard">
+        <rect x="3" y="3" width="27" height="27" rx="1.6" ry="1.6" fill="url(#baseplate-metal)" stroke="#3d454c" stroke-width="0.9" />
+
+        <g fill="#3a4147" stroke="#b6c0c8" stroke-width="0.25">
+            <circle cx="5.6" cy="5.6" r="0.85" />
+            <circle cx="27.4" cy="5.6" r="0.85" />
+            <circle cx="5.6" cy="27.4" r="0.85" />
+            <circle cx="27.4" cy="27.4" r="0.85" />
+        </g>
+
+        <circle cx="16.5" cy="16.5" r="7.4" fill="url(#bollard-top)" stroke="#262b30" stroke-width="0.85" />
+        <circle cx="16.5" cy="16.5" r="5.6" fill="none" stroke="#b8c2ca" stroke-width="0.45" opacity="0.55" />
+    </g>
+</svg>

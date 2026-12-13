@@ -131,7 +131,7 @@ export const POLYGON_INFRASTRUCTURE_SPECS: Record<PolygonInfrastructureType, Pol
 export type PointInfrastructureType = 'arrow_left' | 'arrow_forward' | 'arrow_right' | 'bus_label' | 'bicycle_logo' | 'speed_bump_marking' | 'pedestrian_marking'
     | 'traffic_light' | 'yield_sign' | 'no_entry_sign' | 'stop_sign'
     | 'tree' | 'planter'
-    | 'bus_shelter' | 'bicycle_racks' | 'underground_bin' | 'bench'
+    | 'bus_shelter' | 'bicycle_racks' | 'underground_bin' | 'bench' | 'bollard' | 'retractable_bollard'
     | 'bus' | 'car';
 
 export interface PointInfrastructureConfig {
@@ -161,6 +161,8 @@ export const POINT_INFRASTRUCTURE_SPECS: Record<PointInfrastructureType, PointIn
     bicycle_racks: { color: '#000000', widthMeters: 1.5, rotation: 0 },
     underground_bin: { color: '#000000', widthMeters: 1.7, rotation: 0 },
     bench: { color: '#000000', widthMeters: 1.5, rotation: 0 },
+    bollard: { color: '#000000', widthMeters: 0.5, rotation: 0 },
+    retractable_bollard: { color: '#000000', widthMeters: 1.0, rotation: 0 },
 
     bus: { color: '#000000', widthMeters: 12.0, rotation: 0 },
     car: { color: '#000000', widthMeters: 2.1, rotation: 0 },
@@ -187,6 +189,8 @@ export const SINGLE_POINT_TYPES: PointInfrastructureType[] = [
     'bicycle_racks',
     'underground_bin',
     'bench',
+    'bollard',
+    'retractable_bollard',
 
     'bus',
     'car',
@@ -228,6 +232,8 @@ export const POINT_TYPE_THEMES: Record<PointInfrastructureType, PointTheme> = {
     bicycle_racks: 'street_furniture',
     underground_bin: 'street_furniture',
     bench: 'street_furniture',
+    bollard: 'street_furniture',
+    retractable_bollard: 'street_furniture',
 
     bus: 'vehicles',
     car: 'vehicles',
