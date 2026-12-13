@@ -76,6 +76,7 @@ export class InspectorPanel {
             if (this.smoothContainer) this.smoothContainer.style.display = '';
         } else if (currentGeometryType === 'Point') {
             if (this.rotationContainer) this.rotationContainer.style.display = '';
+            if (this.widthContainer) this.widthContainer.style.display = '';
             if (this.doubleContainer) this.doubleContainer.style.display = 'none';
             if (this.colorContainer) this.colorContainer.style.display = 'none';
             if (this.smoothContainer) this.smoothContainer.style.display = 'none';
