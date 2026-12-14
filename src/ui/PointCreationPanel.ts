@@ -8,6 +8,7 @@ import {
 } from '../config/infrastructure';
 import type { PointTypeOverride } from '../config/UserDefaults';
 import { createPointPreviewElement, applyPreviewRotation } from './PointPreview';
+import { findOrCreateWidthInput, type WidthInput } from './WidthInput';
 
 export interface PointCreationPanelCallbacks {
     getTypeDefaults?: (type: PointInfrastructureType) => Required<PointTypeOverride>;
@@ -30,7 +31,7 @@ export class PointCreationPanel {
     private panelEl: HTMLElement | null;
     private themeSelect: HTMLSelectElement | null;
     private gridEl: HTMLElement | null;
-    private inputWidth: HTMLInputElement | null;
+    private widthInput: WidthInput | null;
     private inputRotation: HTMLInputElement | null;
     private rotationValEl: HTMLElement | null;
     private callbacks: PointCreationPanelCallbacks;
@@ -51,7 +52,8 @@ export class PointCreationPanel {
         this.panelEl = document.getElementById('single-point-creation-panel');
         this.themeSelect = document.getElementById('single-point-panel-theme') as HTMLSelectElement | null;
         this.gridEl = document.getElementById('single-point-icon-grid');
-        this.inputWidth = document.getElementById('single-point-panel-width') as HTMLInputElement | null;
+        const inputWidthElement = document.getElementById('single-point-panel-width') as HTMLInputElement | null;
+        this.widthInput = inputWidthElement ? findOrCreateWidthInput(inputWidthElement) : null;
         this.inputRotation = document.getElementById('single-point-panel-rotation') as HTMLInputElement | null;
         this.rotationValEl = document.getElementById('single-point-panel-rotation-val');
         this.callbacks = callbacks;
@@ -165,9 +167,7 @@ export class PointCreationPanel {
         const activeTile = this.tileElements.get(this.activeConfig.infrastructureType);
         activeTile?.scrollIntoView({ block: 'nearest' });
 
-        if (this.inputWidth) {
-            this.inputWidth.value = this.activeConfig.widthMeters.toString();
-        }
+        this.widthInput?.setWidthMeters(this.activeConfig.widthMeters);
 
         const rot = Math.min(360, Math.max(0, Math.round(this.activeConfig.rotation)));
         this.activeConfig.rotation = rot;
@@ -186,9 +186,7 @@ export class PointCreationPanel {
 
     private readCurrentFormConfig(): PointConfigState {
         const spec = POINT_INFRASTRUCTURE_SPECS[this.activeConfig.infrastructureType];
-        const parsedWidth = this.inputWidth ? parseFloat(this.inputWidth.value) : NaN;
-        const widthMeters =
-            Number.isFinite(parsedWidth) && parsedWidth > 0 ? parsedWidth : spec.widthMeters;
+        const widthMeters = this.widthInput?.readWidthMeters() ?? spec.widthMeters;
 
         const parsedRot = this.inputRotation ? parseInt(this.inputRotation.value, 10) : NaN;
         const rotation = Number.isFinite(parsedRot)
@@ -232,10 +230,10 @@ export class PointCreationPanel {
             this.applyThemeFilter();
         });
 
-        this.inputWidth?.addEventListener('input', () => {
-            const parsed = parseFloat(this.inputWidth?.value || '');
-            if (Number.isFinite(parsed) && parsed > 0) {
-                this.activeConfig.widthMeters = parsed;
+        this.widthInput?.listenForTyping(() => {
+            const typedWidthMeters = this.widthInput?.readWidthMeters();
+            if (typedWidthMeters) {
+                this.activeConfig.widthMeters = typedWidthMeters;
             }
         });
 

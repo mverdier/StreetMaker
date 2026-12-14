@@ -1,3 +1,6 @@
+import { getUnitSystem, setUnitSystem } from '../config/UnitSystemPreference';
+import type { UnitSystem } from '../utils/UnitConversion';
+
 export interface SettingsPanelCallbacks {
     onClose: () => void;
     onToggleLabels: (enabled: boolean) => void;
@@ -38,5 +41,13 @@ export class SettingsPanel {
         toggleLabelsEl?.addEventListener('change', (e) => {
             callbacks.onToggleLabels((e.target as HTMLInputElement).checked);
         });
+
+        const unitSystemSelectEl = document.getElementById('unit-system-select') as HTMLSelectElement | null;
+        if (unitSystemSelectEl) {
+            unitSystemSelectEl.value = getUnitSystem();
+            unitSystemSelectEl.addEventListener('change', () => {
+                setUnitSystem(unitSystemSelectEl.value as UnitSystem);
+            });
+        }
     }
 }

@@ -1,5 +1,6 @@
 import { Map, Marker, Popup, MapMouseEvent } from 'maplibre-gl';
 import { calculateHaversineDistance, formatDistance } from '../utils/GeoMath';
+import { getUnitSystem } from '../config/UnitSystemPreference';
 
 export class MeasureTool {
     private map: Map;
@@ -102,7 +103,7 @@ export class MeasureTool {
             this.updateLine(this.startPoint, coords);
             this.createDotMarker(coords);
 
-            this.showTooltip(coords, formatDistance(distance));
+            this.showTooltip(coords, formatDistance(distance, getUnitSystem()));
 
             this.startPoint = null;
         }
@@ -121,7 +122,7 @@ export class MeasureTool {
         const distance = calculateHaversineDistance(this.startPoint, currentCoords);
 
         this.updateLine(this.startPoint, currentCoords);
-        this.showTooltip(currentCoords, formatDistance(distance));
+        this.showTooltip(currentCoords, formatDistance(distance, getUnitSystem()));
     };
 
     private updateLine(p1: [number, number], p2: [number, number]): void {
