@@ -174,6 +174,7 @@ class RoadEditor {
     private lastConfig: LastConfig | null = null;
     private infraOverrides: StoredInfraOverrides = loadInfraOverrides();
     private guidedTour!: GuidedTour;
+    private saveTimeout: ReturnType<typeof setTimeout> | null = null;
 
     constructor(containerId: string) {
         this.map = new Map({
@@ -1066,17 +1067,18 @@ class RoadEditor {
     }
 
     private setupAutoSave() {
-        let saveTimeout: any = null;
-        const triggerAutoSave = () => {
-            if (saveTimeout) clearTimeout(saveTimeout);
-            saveTimeout = setTimeout(() => {
-                saveProjectToLocalStorage(this.draw.getAll());
-            }, 300);
-        };
+        const triggerAutoSave = () => this.scheduleAutoSave();
 
         this.map.on('draw.create' as any, triggerAutoSave);
         this.map.on('draw.update' as any, triggerAutoSave);
         this.map.on('draw.delete' as any, triggerAutoSave);
+    }
+
+    private scheduleAutoSave(): void {
+        if (this.saveTimeout) clearTimeout(this.saveTimeout);
+        this.saveTimeout = setTimeout(() => {
+            saveProjectToLocalStorage(this.draw.getAll());
+        }, 300);
     }
 
     private closeEverything(): void {
@@ -1615,6 +1617,7 @@ class RoadEditor {
 
         this.recordHistory('Update vertex override');
         this.handleGeometryChange();
+        this.scheduleAutoSave();
     }
 
     private clearSelectedVertexOverrides(vertexIndex: number): void {
@@ -1638,6 +1641,7 @@ class RoadEditor {
 
         this.recordHistory('Reset vertex overrides');
         this.handleGeometryChange();
+        this.scheduleAutoSave();
     }
 }
 
