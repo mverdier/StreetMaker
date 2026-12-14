@@ -349,6 +349,13 @@ kbd {
     font-family: sans-serif;
 }
 
+#inspector-panel #inspector-rotation {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 6px 0 0;
+}
 
 .panel-width {
     width: 100%;
