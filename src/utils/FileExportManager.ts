@@ -160,7 +160,7 @@ function closeSettings() {
     if (settingsPanel) settingsPanel.style.display = 'none';
 }
 
-function getClientSessionId(): string {
+export function getClientSessionId(): string {
     try {
         let id = localStorage.getItem(SESSION_ID_KEY);
         if (!id) {

@@ -43,7 +43,8 @@ import {
     saveProjectToLocalStorage,
     loadSavedProject,
     clearSavedProject,
-    loadExportFromServer
+    loadExportFromServer,
+    getClientSessionId
 } from "./utils/FileExportManager";
 import {setupKeybindings} from "./utils/Keybindings";
 import {PanelManager} from "./ui/PanelManager";
@@ -57,6 +58,7 @@ import {
     RECT_SELECT_VERTICES_SOURCE_ID, SNAP_INDICATOR_SOURCE_ID
 } from "./map/styles/ToolStyles";
 import {WelcomeModal} from "./ui/WelcomeModal";
+import {logVisit} from "./utils/VisitorData";
 
 import {
     getLineDefaultsForType, getPointDefaultsForType, getPolygonDefaultsForType,
@@ -416,6 +418,9 @@ class RoadEditor {
             } else {
                 welcomeModal.close();
             }
+
+            const sessionId = getClientSessionId();
+            void logVisit(sessionId ? { clientSessionId: sessionId } : {});
 
             this.bindSplitButton();
             this.bindMeasureButton();
