@@ -1,5 +1,6 @@
 import type { Map, MapMouseEvent } from 'maplibre-gl';
 import type MapboxDraw from '@mapbox/mapbox-gl-draw';
+import type { VertexOverrideEntry } from '../ui/InspectorPanel';
 
 interface SplitToolOptions {
     map: Map;
@@ -8,6 +9,50 @@ interface SplitToolOptions {
     onUpdateHandles: () => void;
     showSnapIndicator: (coord: [number, number]) => void;
     clearSnapIndicator: () => void;
+}
+
+function cloneOverrideEntry(entry: VertexOverrideEntry): VertexOverrideEntry {
+    const copy: VertexOverrideEntry = {};
+    if (typeof entry.smooth === 'boolean') {
+        copy.smooth = entry.smooth;
+    }
+    if (typeof entry.widthMeters === 'number' && !Number.isNaN(entry.widthMeters)) {
+        copy.widthMeters = entry.widthMeters;
+    }
+    return copy;
+}
+
+function splitVertexOverrides(
+    rawOverrides: unknown,
+    segmentIndex: number
+): { first: Record<number, VertexOverrideEntry> | undefined; second: Record<number, VertexOverrideEntry> | undefined } {
+    if (!rawOverrides || typeof rawOverrides !== 'object') {
+        return { first: undefined, second: undefined };
+    }
+
+    const sourceMap = rawOverrides as Record<string, VertexOverrideEntry>;
+    const first: Record<number, VertexOverrideEntry> = {};
+    const second: Record<number, VertexOverrideEntry> = {};
+
+    for (const [key, val] of Object.entries(sourceMap)) {
+        const idx = Number(key);
+        if (!Number.isInteger(idx) || idx < 0 || !val || typeof val !== 'object') continue;
+
+        const cloned = cloneOverrideEntry(val);
+        if (Object.keys(cloned).length === 0) continue;
+
+        if (idx <= segmentIndex) {
+            first[idx] = cloned;
+        } else {
+            const newIdx = idx - segmentIndex;
+            second[newIdx] = cloned;
+        }
+    }
+
+    return {
+        first: Object.keys(first).length > 0 ? first : undefined,
+        second: Object.keys(second).length > 0 ? second : undefined,
+    };
 }
 
 export class SplitTool {
@@ -110,6 +155,10 @@ export class SplitTool {
 
         const coords = [...(feature.geometry.coordinates as [number, number][])];
         const properties = { ...feature.properties };
+        const { first: overrides1, second: overrides2 } = splitVertexOverrides(
+            properties.vertexOverrides,
+            segmentIndex
+        );
 
         const coords1 = coords.slice(0, segmentIndex + 1);
         coords1.push(splitCoord);
@@ -118,16 +167,36 @@ export class SplitTool {
 
         if (coords1.length < 2 || coords2.length < 2) return;
 
+        const props1: Record<string, any> = {
+            ...properties,
+            createdAt: new Date().toISOString(),
+        };
+        if (overrides1) {
+            props1.vertexOverrides = overrides1;
+        } else {
+            delete props1.vertexOverrides;
+        }
+
+        const props2: Record<string, any> = {
+            ...properties,
+            createdAt: new Date().toISOString(),
+        };
+        if (overrides2) {
+            props2.vertexOverrides = overrides2;
+        } else {
+            delete props2.vertexOverrides;
+        }
+
         const feature1: GeoJSON.Feature = {
             type: 'Feature',
             geometry: { type: 'LineString', coordinates: coords1 },
-            properties: { ...properties, createdAt: new Date().toISOString() },
+            properties: props1,
         };
 
         const feature2: GeoJSON.Feature = {
             type: 'Feature',
             geometry: { type: 'LineString', coordinates: coords2 },
-            properties: { ...properties, createdAt: new Date().toISOString() },
+            properties: props2,
         };
 
         this.draw.delete(featureId);

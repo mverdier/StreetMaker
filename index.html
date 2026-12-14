@@ -241,6 +241,37 @@
             </div>
         </div>
 
+        <!-- Vertex inspection section-->
+        <div id="inspector-vertex-section" class="intermediate-option" style="display: none;">
+            <hr>
+            <h4 class="panel-subtitle">Vertex <span id="inspector-vertex-index"></span></h4>
+
+            <div class="intermediate-option" id="inspector-vertex-smooth-row">
+                <label class="option-label">
+                    <input type="checkbox" id="inspector-vertex-smooth" />
+                    Smooth
+                </label>
+            </div>
+
+            <div class="intermediate-option" id="inspector-vertex-width-row">
+                <label class="option-label width-label" for="inspector-vertex-width">Width (meters)</label>
+                <input
+                        id="inspector-vertex-width"
+                        type="number"
+                        step="0.1"
+                        min="0.1"
+                        max="30"
+                        class="panel-width"
+                />
+            </div>
+
+            <div class="intermediate-option">
+                <button id="inspector-vertex-clear-btn" type="button" class="panel-cancel-button">
+                    Reset Vertex Overrides
+                </button>
+            </div>
+        </div>
+
         <div class="panel-buttons">
             <button id="inspector-btn-delete" class="panel-delete-button">Delete Feature</button>
             <button id="inspector-btn-close" class="panel-cancel-button">Deselect</button>

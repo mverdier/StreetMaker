@@ -1,5 +1,6 @@
 import { LINE_INFRASTRUCTURE_SPECS } from '../config/infrastructure';
 import { formatImperialDistance, formatMetricDistance, type UnitSystem } from './UnitConversion';
+import type { VertexOverrideEntry } from '../ui/InspectorPanel';
 
 /**
  * Computes exact ground resolution in meters per CSS pixel at a given zoom & latitude.
@@ -71,7 +72,7 @@ export function calculateHaversineDistance(
     [lng1, lat1]: [number, number],
     [lng2, lat2]: [number, number]
 ): number {
-    const R = 6371008.8; // Earth radius in meters
+    const R = 6371008.8;
     const radLat1 = (lat1 * Math.PI) / 180;
     const radLat2 = (lat2 * Math.PI) / 180;
     const deltaLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -92,48 +93,106 @@ export function formatDistance(meters: number, unitSystem: UnitSystem = 'metric'
     return unitSystem === 'imperial' ? formatImperialDistance(meters) : formatMetricDistance(meters);
 }
 
+function catmullRomPoint(p0: number[], p1: number[], p2: number[], p3: number[], t: number): [number, number] {
+    const tt = t * t;
+    const ttt = tt * t;
+
+    const x = 0.5 * (
+        (2 * p1[0]) +
+        (-p0[0] + p2[0]) * t +
+        (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * tt +
+        (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * ttt
+    );
+
+    const y = 0.5 * (
+        (2 * p1[1]) +
+        (-p0[1] + p2[1]) * t +
+        (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * tt +
+        (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * ttt
+    );
+
+    return [x, y];
+}
+
+function isVertexSmooth(
+    vertexIndex: number,
+    defaultSmooth: boolean,
+    vertexOverrides?: Record<number | string, VertexOverrideEntry>
+): boolean {
+    if (!vertexOverrides) return defaultSmooth;
+    const entry = vertexOverrides[vertexIndex] ?? vertexOverrides[String(vertexIndex)];
+    if (entry && typeof entry.smooth === 'boolean') {
+        return entry.smooth;
+    }
+    return defaultSmooth;
+}
+
+function getVertexWidthOverride(
+    vertexIndex: number,
+    defaultWidthMeters: number,
+    vertexOverrides?: Record<number | string, VertexOverrideEntry>
+): number {
+    if (!vertexOverrides) return defaultWidthMeters;
+    const entry = vertexOverrides[vertexIndex] ?? vertexOverrides[String(vertexIndex)];
+    if (entry && typeof entry.widthMeters === 'number' && !Number.isNaN(entry.widthMeters) && entry.widthMeters > 0) {
+        return entry.widthMeters;
+    }
+    return defaultWidthMeters;
+}
+
+export function hasAnyWidthOverride(
+    pointsLength: number,
+    vertexOverrides?: Record<number | string, VertexOverrideEntry>
+): boolean {
+    if (!vertexOverrides || pointsLength < 2) return false;
+    for (let i = 0; i < pointsLength; i++) {
+        const entry = vertexOverrides[i] ?? vertexOverrides[String(i)];
+        if (entry && typeof entry.widthMeters === 'number' && !Number.isNaN(entry.widthMeters) && entry.widthMeters > 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /**
- * Smooths an array of coordinate points using a Catmull-Rom spline algorithm.
- * @param points Array of [lng, lat] control points.
- * @param resolution Number of interpolated points generated between each control point.
+ * Smooths a line while keeping only vertices marked `smooth: false` sharp
  */
-export function smoothLineCoordinates(points: number[][], resolution: number = 10): number[][] {
-    if (!points || points.length < 3) {
-        return points; // Straight line
+export function smoothLineCoordinatesWithOverrides(
+    points: number[][],
+    defaultSmooth: boolean,
+    vertexOverrides?: Record<number | string, VertexOverrideEntry>,
+    resolution: number = 10
+): number[][] {
+    if (!points || points.length < 2) {
+        return points ? [...points] : [];
+    }
+
+    const n = points.length;
+    const smoothFlags = points.map((_, idx) => isVertexSmooth(idx, defaultSmooth, vertexOverrides));
+
+    if (smoothFlags.every((s) => !s) || n === 2) {
+        return points.map((p) => [...p]);
     }
 
     const smoothed: number[][] = [];
-    const extended = [points[0], ...points, points[points.length - 1]];
 
-    for (let i = 0; i < extended.length - 3; i++) {
-        const p0 = extended[i];
-        const p1 = extended[i + 1];
-        const p2 = extended[i + 2];
-        const p3 = extended[i + 3];
+    for (let seg = 0; seg < n - 1; seg++) {
+        const p1 = points[seg];
+        const p2 = points[seg + 1];
 
-        const startIndex = i === 0 ? 0 : 1;
+        if (!smoothFlags[seg] && !smoothFlags[seg + 1]) {
+            if (seg === 0) smoothed.push([...p1]);
+            smoothed.push([...p2]);
+            continue;
+        }
 
-        for (let j = startIndex; j <= resolution; j++) {
+        const p0 = !smoothFlags[seg] || seg === 0 ? p1 : points[seg - 1];
+        const p3 = !smoothFlags[seg + 1] || seg + 2 >= n ? p2 : points[seg + 2];
+
+        const startStep = seg === 0 ? 0 : 1;
+        for (let j = startStep; j <= resolution; j++) {
             const t = j / resolution;
-            const tt = t * t;
-            const ttt = tt * t;
-
-            // Catmull-Rom formula (tension = 0.5)
-            const x = 0.5 * (
-                (2 * p1[0]) +
-                (-p0[0] + p2[0]) * t +
-                (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * tt +
-                (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * ttt
-            );
-
-            const y = 0.5 * (
-                (2 * p1[1]) +
-                (-p0[1] + p2[1]) * t +
-                (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * tt +
-                (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * ttt
-            );
-
-            smoothed.push([x, y]);
+            smoothed.push(catmullRomPoint(p0, p1, p2, p3, t));
         }
     }
 
@@ -141,9 +200,14 @@ export function smoothLineCoordinates(points: number[][], resolution: number = 1
 }
 
 /**
- * Smooths a closed polygon ring using a Catmull-Rom spline algorithm.
+ * Smooths a closed polygon ring while keeping only vertices marked `smooth: false` sharp
  */
-export function smoothPolygonCoordinates(ring: number[][], resolution: number = 10): number[][] {
+export function smoothPolygonRingWithOverrides(
+    ring: number[][],
+    defaultSmooth: boolean,
+    vertexOverrides?: Record<number | string, VertexOverrideEntry>,
+    resolution: number = 10
+): number[][] {
     if (!ring || !Array.isArray(ring) || ring.length < 4) {
         return ring ? [...ring] : [];
     }
@@ -156,7 +220,6 @@ export function smoothPolygonCoordinates(ring: number[][], resolution: number = 
         return [...ring];
     }
 
-    // Remove the duplicated closing point at the end if present
     const points = [...validPoints];
     if (
         points.length > 1 &&
@@ -169,36 +232,34 @@ export function smoothPolygonCoordinates(ring: number[][], resolution: number = 
     if (points.length < 3) return [...ring];
 
     const n = points.length;
+    const smoothFlags = points.map((_, idx) => isVertexSmooth(idx, defaultSmooth, vertexOverrides));
+
+    if (smoothFlags.every((s) => !s)) {
+        return [...points.map((p) => [...p]), [...points[0]]];
+    }
+
     const smoothed: number[][] = [];
 
     for (let i = 0; i < n; i++) {
-        const p0 = points[(i - 1 + n) % n];
+        const nextIdx = (i + 1) % n;
         const p1 = points[i];
-        const p2 = points[(i + 1) % n];
-        const p3 = points[(i + 2) % n];
+        const p2 = points[nextIdx];
 
-        for (let j = 0; j <= resolution; j++) {
-            if (i > 0 && j === 0) continue;
+        if (!smoothFlags[i] && !smoothFlags[nextIdx]) {
+            if (i === 0) smoothed.push([...p1]);
+            smoothed.push([...p2]);
+            continue;
+        }
 
+        const prevIdx = (i - 1 + n) % n;
+        const nextNextIdx = (i + 2) % n;
+        const p0 = !smoothFlags[i] ? p1 : points[prevIdx];
+        const p3 = !smoothFlags[nextIdx] ? p2 : points[nextNextIdx];
+
+        const startStep = i === 0 ? 0 : 1;
+        for (let j = startStep; j <= resolution; j++) {
             const t = j / resolution;
-            const tt = t * t;
-            const ttt = tt * t;
-
-            const x = 0.5 * (
-                (2 * p1[0]) +
-                (-p0[0] + p2[0]) * t +
-                (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * tt +
-                (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * ttt
-            );
-
-            const y = 0.5 * (
-                (2 * p1[1]) +
-                (-p0[1] + p2[1]) * t +
-                (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * tt +
-                (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * ttt
-            );
-
-            smoothed.push([x, y]);
+            smoothed.push(catmullRomPoint(p0, p1, p2, p3, t));
         }
     }
 
@@ -207,4 +268,128 @@ export function smoothPolygonCoordinates(ring: number[][], resolution: number = 
     }
 
     return smoothed;
+}
+
+/**
+ * Generates a closed Polygon ribbon representing a LineString whose width tapers smoothly
+ * between per-vertex width overrides along the path.
+ */
+export function buildTaperedLinePolygon(
+    controlPoints: number[][],
+    defaultWidthMeters: number,
+    defaultSmooth: boolean,
+    vertexOverrides?: Record<number | string, VertexOverrideEntry>,
+    samplesPerSegment: number = 12
+): number[][] | null {
+    if (!controlPoints || controlPoints.length < 2) return null;
+
+    const n = controlPoints.length;
+    const vertexWidths = controlPoints.map((_, idx) =>
+        getVertexWidthOverride(idx, defaultWidthMeters, vertexOverrides)
+    );
+
+    const sampledCoords: [number, number][] = [];
+    const sampledWidths: number[] = [];
+
+    const pathCoords = smoothLineCoordinatesWithOverrides(
+        controlPoints,
+        defaultSmooth,
+        vertexOverrides,
+        samplesPerSegment
+    );
+
+    if (!pathCoords || pathCoords.length < 2) return null;
+
+    const ctrlCumDist: number[] = [0];
+    for (let i = 1; i < n; i++) {
+        ctrlCumDist.push(
+            ctrlCumDist[i - 1] +
+            calculateHaversineDistance(
+                controlPoints[i - 1] as [number, number],
+                controlPoints[i] as [number, number]
+            )
+        );
+    }
+    const totalCtrlLen = ctrlCumDist[ctrlCumDist.length - 1];
+
+    const sampleCumDist: number[] = [0];
+    for (let i = 1; i < pathCoords.length; i++) {
+        sampleCumDist.push(
+            sampleCumDist[i - 1] +
+            calculateHaversineDistance(
+                pathCoords[i - 1] as [number, number],
+                pathCoords[i] as [number, number]
+            )
+        );
+    }
+    const totalSampleLen = sampleCumDist[sampleCumDist.length - 1];
+
+    for (let i = 0; i < pathCoords.length; i++) {
+        sampledCoords.push([pathCoords[i][0], pathCoords[i][1]]);
+
+        let widthAtSample = vertexWidths[0];
+        if (totalCtrlLen > 0 && totalSampleLen > 0) {
+            const normalizedDist = (sampleCumDist[i] / totalSampleLen) * totalCtrlLen;
+            let segIdx = 0;
+            while (segIdx < n - 2 && ctrlCumDist[segIdx + 1] < normalizedDist) {
+                segIdx++;
+            }
+            const segStartDist = ctrlCumDist[segIdx];
+            const segEndDist = ctrlCumDist[segIdx + 1];
+            const segSpan = Math.max(segEndDist - segStartDist, 1e-9);
+            const alpha = Math.min(Math.max((normalizedDist - segStartDist) / segSpan, 0), 1);
+            widthAtSample = vertexWidths[segIdx] + (vertexWidths[segIdx + 1] - vertexWidths[segIdx]) * alpha;
+        }
+        sampledWidths.push(widthAtSample);
+    }
+
+    const refLat =
+        sampledCoords.reduce((acc, c) => acc + c[1], 0) / sampledCoords.length;
+    const metersPerDegLat = 111320;
+    const metersPerDegLng = 111320 * Math.cos((refLat * Math.PI) / 180);
+
+    const toMeters = ([lng, lat]: [number, number]): [number, number] => [
+        lng * metersPerDegLng,
+        lat * metersPerDegLat,
+    ];
+    const toLngLat = ([mx, my]: [number, number]): [number, number] => [
+        mx / metersPerDegLng,
+        my / metersPerDegLat,
+    ];
+
+    const ptsMeters = sampledCoords.map(toMeters);
+    const leftSide: [number, number][] = [];
+    const rightSide: [number, number][] = [];
+
+    for (let i = 0; i < ptsMeters.length; i++) {
+        const prev = ptsMeters[Math.max(0, i - 1)];
+        const curr = ptsMeters[i];
+        const next = ptsMeters[Math.min(ptsMeters.length - 1, i + 1)];
+
+        let tx = next[0] - prev[0];
+        let ty = next[1] - prev[1];
+        const len = Math.hypot(tx, ty);
+        if (len < 1e-9) {
+            tx = 1;
+            ty = 0;
+        } else {
+            tx /= len;
+            ty /= len;
+        }
+
+        const nx = -ty;
+        const ny = tx;
+        const halfWidth = Math.max(sampledWidths[i], 0.05) * 0.5;
+
+        leftSide.push(toLngLat([curr[0] + nx * halfWidth, curr[1] + ny * halfWidth]));
+        rightSide.push(toLngLat([curr[0] - nx * halfWidth, curr[1] - ny * halfWidth]));
+    }
+
+    const ring: number[][] = [
+        ...leftSide,
+        ...rightSide.reverse(),
+        [...leftSide[0]],
+    ];
+
+    return ring.length >= 4 ? ring : null;
 }

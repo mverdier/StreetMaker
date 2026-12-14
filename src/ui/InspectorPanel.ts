@@ -1,16 +1,30 @@
 import {
     LANE_TYPES,
-    type LineInfrastructureType, MARKING_TYPES, POINT_INFRASTRUCTURE_SPECS, type PointInfrastructureType,
+    type LineInfrastructureType,
+    MARKING_TYPES,
+    POINT_INFRASTRUCTURE_SPECS,
+    type PointInfrastructureType,
     type PolygonInfrastructureType,
 } from '../config/infrastructure';
-import { LINE_INFRASTRUCTURE_SPECS, POLYGON_INFRASTRUCTURE_SPECS, HEX_COLOR_REGEX } from '../config/infrastructure';
+import {
+    LINE_INFRASTRUCTURE_SPECS,
+    POLYGON_INFRASTRUCTURE_SPECS,
+    HEX_COLOR_REGEX,
+} from '../config/infrastructure';
 import { findOrCreateWidthInput, type WidthInput } from './WidthInput';
+
+export interface VertexOverrideEntry {
+    widthMeters?: number;
+    smooth?: boolean;
+}
 
 export interface InspectorPanelCallbacks {
     onUpdateProperty: (key: string, value: any) => void;
     onDelete: () => void;
     onClose: () => void;
     onMoveFeatureOrder: (direction: 'up' | 'down') => void;
+    onUpdateVertexOverride?: (vertexIndex: number, patch: Partial<VertexOverrideEntry>) => void;
+    onClearVertexOverrides?: (vertexIndex: number) => void;
 }
 
 export class InspectorPanel {
@@ -32,7 +46,21 @@ export class InspectorPanel {
     private rotationValueEl: HTMLElement | null;
     private rotationContainer: HTMLElement | null;
 
+    private vertexSectionEl: HTMLElement | null;
+    private vertexIndexEl: HTMLElement | null;
+    private vertexSmoothInput: HTMLInputElement | null;
+    private vertexWidthRow: HTMLElement | null;
+    private vertexWidthInput: WidthInput | null;
+    private vertexInputWidth: HTMLInputElement | null;
+    private vertexClearBtn: HTMLButtonElement | null;
+
+    private selectedVertexIndex: number | null = null;
+    private currentFeature: GeoJSON.Feature | null = null;
+    private callbacks: InspectorPanelCallbacks;
+
     constructor(callbacks: InspectorPanelCallbacks) {
+        this.callbacks = callbacks;
+
         this.panelEl = document.getElementById('inspector-panel');
         this.labelId = document.getElementById('inspector-feature-id');
         this.inputType = document.getElementById('inspector-type') as HTMLSelectElement;
@@ -48,11 +76,20 @@ export class InspectorPanel {
         this.widthContainer = this.inputWidth?.closest('.inspector-row, div') || this.inputWidth?.parentElement || null;
         this.doubleContainer = this.inputDouble?.closest('.inspector-row, div') || this.inputDouble?.parentElement || null;
         this.rotationContainer = this.inputRotation?.closest('.inspector-row, div') || this.inputRotation?.parentElement || null;
-        this.colorContainer = document.getElementById("inspector-color-row");
-        this.smoothContainer = document.getElementById("inspector-smooth-row");
+        this.colorContainer = document.getElementById('inspector-color-row');
+        this.smoothContainer = document.getElementById('inspector-smooth-row');
+
+        this.vertexSectionEl = document.getElementById('inspector-vertex-section');
+        this.vertexIndexEl = document.getElementById('inspector-vertex-index');
+        this.vertexSmoothInput = document.getElementById('inspector-vertex-smooth') as HTMLInputElement | null;
+        this.vertexWidthRow = document.getElementById('inspector-vertex-width-row');
+        this.vertexInputWidth = document.getElementById('inspector-vertex-width') as HTMLInputElement | null;
+        this.vertexWidthInput = this.vertexInputWidth ? findOrCreateWidthInput(this.vertexInputWidth) : null;
+        this.vertexClearBtn = document.getElementById('inspector-vertex-clear-btn') as HTMLButtonElement | null;
 
         this.isolateEvents();
         this.bindEvents(callbacks);
+        this.bindVertexEvents();
     }
 
     private isolateEvents(): void {
@@ -87,6 +124,7 @@ export class InspectorPanel {
     }
 
     public open(feature: GeoJSON.Feature): void {
+        this.currentFeature = feature;
         const props = feature.properties || {};
         const id = feature.id ? feature.id.toString() : '';
         this.currentGeometryType = feature.geometry.type;
@@ -159,11 +197,118 @@ export class InspectorPanel {
             if (this.inputDouble) this.inputDouble.checked = isDouble;
         }
 
+        this.syncVertexSection();
+
         if (this.panelEl) this.panelEl.style.display = 'block';
     }
 
     public close(): void {
+        this.currentFeature = null;
+        this.clearSelectedVertex();
+        this.syncVertexSection();
         if (this.panelEl) this.panelEl.style.display = 'none';
+    }
+
+    public setSelectedVertex(vertexIndex: number | null, feature?: GeoJSON.Feature | null): void {
+        if (feature) {
+            this.currentFeature = feature;
+        }
+
+        if (
+            vertexIndex === null ||
+            vertexIndex < 0 ||
+            !this.currentFeature ||
+            (this.currentFeature.geometry.type !== 'LineString' &&
+                this.currentFeature.geometry.type !== 'Polygon')
+        ) {
+            this.selectedVertexIndex = null;
+        } else {
+            this.selectedVertexIndex = vertexIndex;
+        }
+
+        this.syncVertexSection();
+    }
+
+    public clearSelectedVertex(): void {
+        this.selectedVertexIndex = null;
+        this.syncVertexSection();
+    }
+
+    private syncVertexSection(): void {
+        if (!this.vertexSectionEl) return;
+
+        const canEditVertex =
+            this.selectedVertexIndex !== null &&
+            this.currentFeature !== null &&
+            (this.currentFeature.geometry.type === 'LineString' ||
+                this.currentFeature.geometry.type === 'Polygon');
+
+        if (!canEditVertex) {
+            this.vertexSectionEl.style.display = 'none';
+            return;
+        }
+
+        const idx = this.selectedVertexIndex!;
+        const geomType = this.currentFeature!.geometry.type;
+        const props = this.currentFeature!.properties || {};
+        const overridesMap = (props.vertexOverrides || {}) as Record<string | number, VertexOverrideEntry>;
+        const entry = overridesMap[idx] ?? overridesMap[String(idx)] ?? {};
+
+        this.vertexSectionEl.style.display = '';
+        if (this.vertexIndexEl) {
+            this.vertexIndexEl.textContent = `${idx + 1} (index ${idx})`;
+        }
+
+        if (this.vertexSmoothInput) {
+            const defaultSmooth = Boolean(props.smooth ?? false);
+            this.vertexSmoothInput.checked =
+                typeof entry.smooth === 'boolean' ? entry.smooth : defaultSmooth;
+        }
+
+        if (this.vertexWidthRow) {
+            this.vertexWidthRow.style.display = geomType === 'LineString' ? '' : 'none';
+        }
+        if (geomType === 'LineString' && this.vertexWidthInput) {
+            const fallbackWidth =
+                typeof props.widthMeters === 'number'
+                    ? props.widthMeters
+                    : LINE_INFRASTRUCTURE_SPECS[props.infrastructureType as LineInfrastructureType]?.widthMeters ??
+                    LINE_INFRASTRUCTURE_SPECS.bicycle_path.widthMeters;
+            const widthOverride = entry.widthMeters;
+            const hasWidthOverride = typeof widthOverride === 'number' && !Number.isNaN(widthOverride);
+            const nextWidthMeters = hasWidthOverride ? widthOverride : fallbackWidth;
+
+            if (document.activeElement !== this.vertexInputWidth) {
+                this.vertexWidthInput.setWidthMeters(nextWidthMeters);
+            }
+        }
+    }
+
+    private bindVertexEvents(): void {
+        this.vertexSmoothInput?.addEventListener('change', () => {
+            if (this.selectedVertexIndex === null || !this.vertexSmoothInput) return;
+            this.callbacks.onUpdateVertexOverride?.(this.selectedVertexIndex, {
+                smooth: this.vertexSmoothInput.checked,
+            });
+        });
+
+        this.vertexInputWidth?.addEventListener('input', () => {
+            if (this.selectedVertexIndex === null || !this.vertexInputWidth) return;
+            const raw = this.vertexInputWidth.value.trim();
+            if (raw === '' || raw.endsWith('.')) return;
+
+            const val = this.vertexWidthInput?.readWidthMeters();
+            if (val === null) return;
+
+            this.callbacks.onUpdateVertexOverride?.(this.selectedVertexIndex, {
+                widthMeters: val,
+            });
+        });
+
+        this.vertexClearBtn?.addEventListener('click', () => {
+            if (this.selectedVertexIndex === null) return;
+            this.callbacks.onClearVertexOverrides?.(this.selectedVertexIndex);
+        });
     }
 
     private bindEvents(callbacks: InspectorPanelCallbacks): void {
@@ -211,11 +356,6 @@ export class InspectorPanel {
             const isPolygon = this.currentGeometryType === 'Polygon';
             const isLine = this.currentGeometryType === 'LineString';
             this.updateFieldVisibility(this.currentGeometryType, newType);
-
-            this.inputSmooth?.addEventListener('change', () => {
-                if (!this.inputSmooth) return;
-                callbacks.onUpdateProperty('smooth', this.inputSmooth.checked);
-            });
 
             if (isPolygon) {
                 const spec = POLYGON_INFRASTRUCTURE_SPECS[newType as PolygonInfrastructureType];

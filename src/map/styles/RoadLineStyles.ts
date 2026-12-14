@@ -23,6 +23,7 @@ export function getNativeRoadLayerSpec(pxPerMeterZoom20: number): AddLayerObject
             ['!=', ['coalesce', ['get', 'infrastructureType'], 'bicycle_path'], 'continuous_line'],
             ['!=', ['coalesce', ['get', 'infrastructureType'], 'bicycle_path'], 'triangle_markings'],
             ['!=', ['coalesce', ['get', 'infrastructureType'], 'bicycle_path'], 'dashed_line'],
+            ['!=', ['coalesce', ['get', '_taperedCenterlineOnly'], false], true],
         ],
         layout: {
             'line-cap': 'round',

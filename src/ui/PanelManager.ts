@@ -2,10 +2,10 @@ import { LANE_TYPES, MARKING_TYPES, type LineInfrastructureType, type PolygonInf
 import { LineCreationPanel } from './LineCreationPanel';
 import { PolyCreationPanel } from './PolyCreationPanel';
 import { SettingsPanel } from './SettingsPanel';
-import { InspectorPanel } from './InspectorPanel';
+import { InspectorPanel, type VertexOverrideEntry } from './InspectorPanel';
 import { PointCreationPanel } from './PointCreationPanel';
 import { OpacityControl } from './OpacityControl';
-import type {LineTypeOverride, PointTypeOverride, PolygonTypeOverride} from "../config/UserDefaults";
+import type { LineTypeOverride, PointTypeOverride, PolygonTypeOverride } from "../config/UserDefaults";
 
 export interface PanelManagerOptions {
     onStartDrawingLine: (type: LineInfrastructureType, color: string, widthMeters: number, isDouble: boolean, smooth: boolean) => void;
@@ -19,6 +19,8 @@ export interface PanelManagerOptions {
     closeEverything: () => void;
     onMoveFeatureOrder: (direction: 'up' | 'down') => void;
     onToggleLabels: (enabled: boolean) => void;
+    onUpdateVertexOverride?: (vertexIndex: number, patch: Partial<VertexOverrideEntry>) => void;
+    onClearVertexOverrides?: (vertexIndex: number) => void;
     getLineTypeDefaults?: (type: LineInfrastructureType) => Required<LineTypeOverride>;
     getPolygonTypeDefaults?: (type: PolygonInfrastructureType) => Required<PolygonTypeOverride>;
     getPointTypeDefaults?: (type: PointInfrastructureType) => Required<PointTypeOverride>;
@@ -99,6 +101,8 @@ export class PanelManager {
             onDelete: () => options.onDeleteFeature(),
             onClose: () => options.onCloseInspector(),
             onMoveFeatureOrder: (direction) => options.onMoveFeatureOrder(direction),
+            onUpdateVertexOverride: (vertexIndex, patch) => options.onUpdateVertexOverride?.(vertexIndex, patch),
+            onClearVertexOverrides: (vertexIndex) => options.onClearVertexOverrides?.(vertexIndex),
         });
 
         this.pointCreationPanel = new PointCreationPanel({

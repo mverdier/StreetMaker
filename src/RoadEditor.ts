@@ -48,6 +48,7 @@ import {
 } from "./utils/FileExportManager";
 import {setupKeybindings} from "./utils/Keybindings";
 import {PanelManager} from "./ui/PanelManager";
+import type { VertexOverrideEntry } from "./ui/InspectorPanel";
 import {processGeometryFeatures} from "./utils/GeometryProcessor";
 import { RectangleSelectTool } from './map/RectangleSelectTool';
 import { HistoryManager } from './utils/HistoryManager';
@@ -67,6 +68,10 @@ import {
     type StoredInfraOverrides,
 } from './config/UserDefaults';
 import {GuidedTour} from "./ui/GuidedTour";
+import {
+    reverseVertexOverrides,
+    remapVertexOverridesByCoordinates,
+} from './utils/VertexOverrides';
 
 export type { LineInfrastructureType };
 export { LINE_INFRASTRUCTURE_SPECS };
@@ -126,6 +131,7 @@ class RoadEditor {
     private panelManager!: PanelManager;
 
     private selectedFeatureId: string | null = null;
+    private previousFeaturesById = new globalThis.Map<string, GeoJSON.Feature>();
     private activeLineinfrastructureType: LineInfrastructureType = 'bicycle_path';
 
     private activeConfig: {
@@ -316,6 +322,7 @@ class RoadEditor {
             this.recordHistory('Create');
         });
         this.map.on('draw.update' as any, (_e: any) => {
+            this.handleUpdate(_e);
             this.handleGeometryChange();
             this.extensionHandleManager.updateHandles();
             this.recordHistory('Edit');
@@ -327,12 +334,19 @@ class RoadEditor {
         });
         this.map.on('draw.render' as any, () => {
             this.handleGeometryChange();
+            this.syncSelectedVertexForInspector();
         });
         this.map.on('draw.modechange' as any, (e: { mode: string }) => {
             this.measureTool.deactivate();
             this.splitTool.deactivate();
             this.rectSelectTool.deactivate();
             this.handleModeChange(e);
+
+            if (e.mode === 'direct_select') {
+                this.syncSelectedVertexForInspector();
+            } else {
+                this.panelManager?.inspectorPanel.setSelectedVertex(null);
+            }
         });
 
         this.map.on('draw.selectionchange' as any, (e: { features: GeoJSON.Feature[] }) => {
@@ -347,6 +361,7 @@ class RoadEditor {
                 if (selected.id) {
                     this.selectedFeatureId = selected.id.toString();
                     this.panelManager.inspectorPanel.open(selected);
+                    this.syncSelectedVertexForInspector(selected);
                 }
             } else {
                 const spec = LINE_INFRASTRUCTURE_SPECS[this.activeLineinfrastructureType];
@@ -593,6 +608,8 @@ class RoadEditor {
             getLineTypeDefaults: (type) => this.getLineTypeDefaults(type),
             getPolygonTypeDefaults: (type) => this.getPolygonTypeDefaults(type),
             getPointTypeDefaults: (type) => this.getPointTypeDefaults(type),
+            onUpdateVertexOverride: (vertexIndex, patch) => this.updateSelectedVertexOverride(vertexIndex, patch),
+            onClearVertexOverrides: (vertexIndex) => this.clearSelectedVertexOverrides(vertexIndex),
         });
     }
 
@@ -818,6 +835,15 @@ class RoadEditor {
 
                     if (extendingEnd === 'start' && feature.geometry.type === 'LineString') {
                         feature.geometry.coordinates.reverse();
+                        const reversedOverrides = reverseVertexOverrides(
+                            feature.properties.vertexOverrides,
+                            feature.geometry.coordinates.length
+                        );
+                        if (reversedOverrides) {
+                            feature.properties.vertexOverrides = reversedOverrides;
+                        } else {
+                            delete feature.properties.vertexOverrides;
+                        }
                     }
 
                     delete feature.properties.extendingEnd;
@@ -865,6 +891,56 @@ class RoadEditor {
                     this.extensionHandleManager.updateHandles();
                 }
             }, 0);
+        }
+    }
+
+    private handleUpdate(e: {features: GeoJSON.Feature[] }): void {
+        if (Array.isArray(e?.features)) {
+            for (const updated of e.features) {
+                if (!updated.id || !updated.properties?.vertexOverrides) continue;
+                const prev = this.previousFeaturesById.get(String(updated.id));
+                if (!prev?.geometry) continue;
+
+                if (
+                    prev.geometry.type === 'LineString' &&
+                    updated.geometry?.type === 'LineString' &&
+                    prev.geometry.coordinates.length !== updated.geometry.coordinates.length
+                ) {
+                    const remapped = remapVertexOverridesByCoordinates(
+                        prev.geometry.coordinates as number[][],
+                        updated.geometry.coordinates as number[][],
+                        updated.properties.vertexOverrides
+                    );
+                    this.draw.setFeatureProperty(String(updated.id), 'vertexOverrides', remapped);
+                } else if (
+                    prev.geometry.type === 'Polygon' &&
+                    updated.geometry?.type === 'Polygon'
+                ) {
+                    const prevRing = prev.geometry.coordinates[0] as number[][] | undefined;
+                    const nextRing = updated.geometry.coordinates[0] as number[][] | undefined;
+                    if (prevRing && nextRing && prevRing.length !== nextRing.length) {
+                        const prevOpen =
+                            prevRing.length > 1 &&
+                            prevRing[0][0] === prevRing[prevRing.length - 1][0] &&
+                            prevRing[0][1] === prevRing[prevRing.length - 1][1]
+                                ? prevRing.slice(0, -1)
+                                : prevRing;
+                        const nextOpen =
+                            nextRing.length > 1 &&
+                            nextRing[0][0] === nextRing[nextRing.length - 1][0] &&
+                            nextRing[0][1] === nextRing[nextRing.length - 1][1]
+                                ? nextRing.slice(0, -1)
+                                : nextRing;
+
+                        const remapped = remapVertexOverridesByCoordinates(
+                            prevOpen,
+                            nextOpen,
+                            updated.properties.vertexOverrides
+                        );
+                        this.draw.setFeatureProperty(String(updated.id), 'vertexOverrides', remapped);
+                    }
+                }
+            }
         }
     }
 
@@ -916,6 +992,13 @@ class RoadEditor {
         const singlePointsSource = this.map.getSource('single-points-source') as any;
         if (singlePointsSource) {
             singlePointsSource.setData({ type: 'FeatureCollection', features: pointFeatures });
+        }
+
+        this.previousFeaturesById.clear();
+        for (const f of geojson.features) {
+            if (f.id !== undefined && f.id !== null) {
+                this.previousFeaturesById.set(String(f.id), structuredClone(f));
+            }
         }
     }
 
@@ -1035,8 +1118,16 @@ class RoadEditor {
             const startCoord = coords[0] as [number, number];
             coords.reverse();
 
+            const nextProps: Record<string, any> = { ...props, ...this.activeConfig };
+            const reversedOverrides = reverseVertexOverrides(props.vertexOverrides, coords.length);
+            if (reversedOverrides) {
+                nextProps.vertexOverrides = reversedOverrides;
+            } else {
+                delete nextProps.vertexOverrides;
+            }
+
             feature.geometry.coordinates = coords;
-            feature.properties = { ...props, ...this.activeConfig };
+            feature.properties = nextProps;
             this.draw.add(feature);
 
             (this.draw.changeMode as any)('draw_line_string', {
@@ -1421,6 +1512,132 @@ class RoadEditor {
             },
             relativePath
         );
+    }
+
+    private getSelectedSingleVertexIndex(feature: GeoJSON.Feature): number | null {
+        if (this.draw.getMode() !== 'direct_select') return null;
+        if (!feature.geometry) return null;
+
+        const drawWithPoints = this.draw as unknown as {
+            getSelectedPoints?: () => GeoJSON.FeatureCollection<GeoJSON.Point>;
+        };
+        const selectedPoints = drawWithPoints.getSelectedPoints?.();
+        if (!selectedPoints || !Array.isArray(selectedPoints.features) || selectedPoints.features.length !== 1) {
+            return null;
+        }
+
+        const ptCoord = selectedPoints.features[0]?.geometry?.coordinates;
+        if (!Array.isArray(ptCoord) || ptCoord.length < 2) return null;
+
+        const [px, py] = ptCoord;
+        const eps = 1e-9;
+
+        const matchCoord = (coords: number[][], maxExclusive?: number): number | null => {
+            const limit = maxExclusive ?? coords.length;
+            for (let i = 0; i < limit; i++) {
+                const c = coords[i];
+                if (Array.isArray(c) && c.length >= 2 && Math.abs(c[0] - px) < eps && Math.abs(c[1] - py) < eps) {
+                    return i;
+                }
+            }
+            return null;
+        };
+
+        if (feature.geometry.type === 'LineString') {
+            return matchCoord(feature.geometry.coordinates);
+        }
+
+        if (feature.geometry.type === 'Polygon') {
+            const outerRing = feature.geometry.coordinates[0];
+            if (!Array.isArray(outerRing) || outerRing.length < 2) return null;
+
+            const hasClosingDup =
+                outerRing[0][0] === outerRing[outerRing.length - 1][0] &&
+                outerRing[0][1] === outerRing[outerRing.length - 1][1];
+            return matchCoord(outerRing, hasClosingDup ? outerRing.length - 1 : outerRing.length);
+        }
+
+        return null;
+    }
+
+    private syncSelectedVertexForInspector(feature?: GeoJSON.Feature | null): void {
+        const target = feature ?? (this.selectedFeatureId ? this.draw.get(this.selectedFeatureId) : null);
+        if (!target || !this.selectedFeatureId) {
+            this.panelManager?.inspectorPanel.setSelectedVertex(null);
+            return;
+        }
+
+        const vertexIdx = this.getSelectedSingleVertexIndex(target);
+        this.panelManager?.inspectorPanel.setSelectedVertex(vertexIdx, target);
+    }
+
+    private updateSelectedVertexOverride(vertexIndex: number, patch: Partial<VertexOverrideEntry>): void {
+        if (!this.selectedFeatureId) return;
+        const feature = this.draw.get(this.selectedFeatureId);
+        if (!feature) return;
+
+        const currentOverrides: Record<string, VertexOverrideEntry> = {
+            ...((feature.properties?.vertexOverrides as Record<string, VertexOverrideEntry>) || {}),
+        };
+
+        const existing: VertexOverrideEntry = { ...(currentOverrides[String(vertexIndex)] || {}) };
+
+        if ('smooth' in patch) {
+            if (typeof patch.smooth === 'boolean') {
+                existing.smooth = patch.smooth;
+            } else {
+                delete existing.smooth;
+            }
+        }
+
+        if ('widthMeters' in patch) {
+            if (typeof patch.widthMeters === 'number' && !Number.isNaN(patch.widthMeters)) {
+                existing.widthMeters = patch.widthMeters;
+            } else {
+                delete existing.widthMeters;
+            }
+        }
+
+        if (Object.keys(existing).length === 0) {
+            delete currentOverrides[String(vertexIndex)];
+        } else {
+            currentOverrides[String(vertexIndex)] = existing;
+        }
+
+        const nextOverrides = Object.keys(currentOverrides).length > 0 ? currentOverrides : undefined;
+        this.draw.setFeatureProperty(this.selectedFeatureId, 'vertexOverrides', nextOverrides);
+
+        const updated = this.draw.get(this.selectedFeatureId);
+        if (updated) {
+            this.panelManager.inspectorPanel.open(updated);
+            this.panelManager.inspectorPanel.setSelectedVertex(vertexIndex, updated);
+        }
+
+        this.recordHistory('Update vertex override');
+        this.handleGeometryChange();
+    }
+
+    private clearSelectedVertexOverrides(vertexIndex: number): void {
+        if (!this.selectedFeatureId) return;
+        const feature = this.draw.get(this.selectedFeatureId);
+        if (!feature) return;
+
+        const currentOverrides: Record<string, VertexOverrideEntry> = {
+            ...((feature.properties?.vertexOverrides as Record<string, VertexOverrideEntry>) || {}),
+        };
+        delete currentOverrides[String(vertexIndex)];
+
+        const nextOverrides = Object.keys(currentOverrides).length > 0 ? currentOverrides : undefined;
+        this.draw.setFeatureProperty(this.selectedFeatureId, 'vertexOverrides', nextOverrides);
+
+        const updated = this.draw.get(this.selectedFeatureId);
+        if (updated) {
+            this.panelManager.inspectorPanel.open(updated);
+            this.panelManager.inspectorPanel.setSelectedVertex(vertexIndex, updated);
+        }
+
+        this.recordHistory('Reset vertex overrides');
+        this.handleGeometryChange();
     }
 }
 
