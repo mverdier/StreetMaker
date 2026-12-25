@@ -1,5 +1,4 @@
 import {Map, NavigationControl, setWorkerUrl, type IControl, GeoJSONSource} from 'maplibre-gl';
-import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import MapboxDraw from '@mapbox/mapbox-gl-draw';
 
 import {
@@ -117,7 +116,9 @@ type LastConfig =
     rotation: number;
 };
 
-setWorkerUrl(maplibreWorkerUrl);
+setWorkerUrl(
+    new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href
+);
 
 class RoadEditor {
     private map: Map;
